@@ -112,6 +112,7 @@ bitflags! {
         const ConfederationType = 1<<72;
         const GreatProject = 1<<73;
         const ProjectContribution = 1<<74;
+        const DistrictType = 1<<75;
         const CultureInnovation = 1<<75;
         const GreatProjectType = 1<<76;
         // CK3 1.20

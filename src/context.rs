@@ -1636,6 +1636,7 @@ fn scope_type_from_name(name: &str) -> Option<Scopes> {
         "tgf_rival" => Some(Scopes::Character),
         "tgf_source_county" => Some(Scopes::LandedTitle),
         "tgf_source_culture" => Some(Scopes::Culture),
+        "district_type" => Some(Scopes::DistrictType),
         _ => None,
     }
 }

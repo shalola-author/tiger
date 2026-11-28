@@ -45,6 +45,7 @@ pub mod government;
 pub mod graphical_unit_types;
 pub mod greatprojects;
 pub mod holdings;
+pub mod districts;
 pub mod holy_orders;
 pub mod holysites;
 pub mod hooks;

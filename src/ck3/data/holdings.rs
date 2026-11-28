@@ -63,7 +63,7 @@ impl DbKind for HoldingType {
         vd.req_field("primary_building");
         vd.field_item("primary_building", Item::Building);
         vd.field_list_items("buildings", Item::Building);
-        vd.field_list_items("districts", Item::HoldingType);
+        vd.field_list_items("districts", Item::DistrictType);
         vd.field_bool("can_be_inherited");
         vd.field_bool("counts_toward_domain_limit_if_disabled");
         vd.field_list_items("required_heir_government_types", Item::GovernmentType);

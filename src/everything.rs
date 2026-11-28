@@ -375,10 +375,10 @@ impl Everything {
     }
 
     fn load_pdx_files(&mut self, loader: &ItemLoader) {
-        let paths = if loader.itype() == Item::HoldingType {
-            vec!["common/holdings", "common/districts"]
-        } else {
-            vec![loader.itype().path()]
+        let paths = match loader.itype() {
+            Item::HoldingType => vec!["common/holdings"],
+            Item::DistrictType => vec!["common/districts"],
+            _ => vec![loader.itype().path()],
         };
         for path_str in paths {
             let path = PathBuf::from(path_str);

@@ -314,7 +314,7 @@ const SCOPE_TO_SCOPE: &[(Scopes, &str, Scopes)] = &[
     (Scopes::Character, "provinces", Scopes::Province),
     (Scopes::HoldingType, "district_province", Scopes::Province),
     (Scopes::Character, "ceremonial_liege", Scopes::Character),
-    (Scopes::Province, "great_district", Scopes::HoldingType),
+    (Scopes::Province, "great_district", Scopes::DistrictType),
 ];
 
 #[inline]
