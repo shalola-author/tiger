@@ -36,7 +36,7 @@ pub fn validate_modifs<'a, MK: ModifKinds>(
     data: &'a Everything,
     kinds: MK,
     mut vd: Validator<'a>,
-) {
+) -> Validator<'a> {
     vd.unknown_fields(|key, bv| {
         if let Some(mk) = MK::lookup_modif(key, data, Some(Severity::Error)) {
             kinds.require(mk, key);
@@ -53,6 +53,7 @@ pub fn validate_modifs<'a, MK: ModifKinds>(
             err(ErrorKey::UnknownField).msg(msg).loc(key).push();
         }
     });
+    vd
 }
 
 pub fn verify_modif_exists<MK: ModifKinds>(
