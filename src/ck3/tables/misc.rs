@@ -666,6 +666,7 @@ pub const COMMON_DIRS: &[&str] = &[
     "common/great_projects/types",
     "common/guest_system",
     "common/holdings",
+    "common/districts",
     "common/holy_orders",
     "common/hook_types",
     "common/house_aspirations",

@@ -90,6 +90,8 @@ impl DbKind for Building {
         // TODO: int
         vd.field_validated("construction_time", validate_non_dynamic_script_value);
         vd.field_validated("district_level_requirement", validate_non_dynamic_script_value);
+        vd.field_validated("spline_asset_id", validate_non_dynamic_script_value);
+        vd.field_validated("province_size", validate_non_dynamic_script_value);
         vd.field_choice("type", &["regular", "special", "duchy_capital", "great_building"]);
 
         vd.multi_field_validated_block("assets", |block, data| {
@@ -134,6 +136,8 @@ impl DbKind for Building {
 
         vd.field_item("next_building", Item::Building);
         vd.field_validated_rooted("effect_desc", Scopes::None, validate_desc);
+        vd.field_trigger_builder("triggered_name", Tooltipped::No, sc_builder);
+        vd.field_trigger_builder("ai_approval", Tooltipped::Yes, sc_builder);
 
         let is_duchy_capital = block.get_field_value("type").is_some_and(|t| t.is("duchy_capital"));
         validate_modifiers(&mut vd, is_duchy_capital);

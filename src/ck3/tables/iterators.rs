@@ -433,6 +433,8 @@ const ITERATOR: &[(Scopes, &str, Scopes)] = &[
     (Scopes::TradeRoute, "trade_market_on_route", Scopes::TradeMarket),
     (Scopes::TradeRoute, "traded_good", Scopes::TradeGoodType),
     (Scopes::TradeRoute, "road_on_route", Scopes::Road),
+    (Scopes::Character, "district_province", Scopes::Province),
+    (Scopes::Character, "special_district_province", Scopes::Province),
     (Scopes::Character, "truce_holder", Scopes::Character),
     (Scopes::Character, "truce_target", Scopes::Character),
     (Scopes::Character, "unassigned_taxpayers", Scopes::Character),

@@ -312,6 +312,9 @@ const SCOPE_TO_SCOPE: &[(Scopes, &str, Scopes)] = &[
     (Scopes::TradeMarket, "trade_market_owner", Scopes::LandedTitle),
     (Scopes::LandedTitle, "trade_market", Scopes::TradeMarket),
     (Scopes::Character, "provinces", Scopes::Province),
+    (Scopes::HoldingType, "district_province", Scopes::Province),
+    (Scopes::Character, "ceremonial_liege", Scopes::Character),
+    (Scopes::Province, "great_district", Scopes::HoldingType),
 ];
 
 #[inline]

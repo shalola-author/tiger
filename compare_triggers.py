@@ -1,30 +1,25 @@
 import re
 
-# Read triggers from log
-with open(r'G:\Modding\xTiger Update\xTiger\all_triggers.txt', 'r') as f:
-    log_triggers = set()
-    for line in f:
-        line = line.strip()
-        if line and not line.startswith('(') and not line.startswith('Does not') and not line.startswith('Only the') and not line.startswith('Functionally') and not line.startswith('This script') and not line.startswith('All options') and not line.startswith('Relative'):
-            log_triggers.add(line)
-
-# Read triggers from triggers.rs
-with open(r'G:\Modding\xTiger Update\xTiger\src\ck3\tables\triggers.rs', 'r') as f:
+# Read triggers from triggers.log
+with open(r'C:\Users\Homr\Documents\Paradox Interactive\Crusader Kings III\logs\triggers.log', 'r', encoding='utf-8', errors='ignore') as f:
     content = f.read()
-    # Find all trigger names in the SCOPE_TRIGGER array
-    # They look like: (Scopes::Character, "trigger_name", ...)
-    validator_triggers = set(re.findall(r'\(Scopes::[A-Za-z_:.]+, "([a-z_][a-z0-9_]*)"', content))
 
-print(f'Log triggers: {len(log_triggers)}')
-print(f'Validator triggers: {len(validator_triggers)}')
+# Extract trigger names (lines starting with word characters followed by ' - ')
+trigger_pattern = re.compile(r'^([a-z_][a-z0-9_]*) - ', re.MULTILINE)
+log_triggers = set(m.group(1) for m in trigger_pattern.finditer(content))
+
+# Read triggers from triggers.rs  
+with open(r'src\ck3\tables\triggers.rs', 'r', encoding='utf-8', errors='ignore') as f:
+    content = f.read()
+
+# Extract trigger names from SCOPE_TRIGGER array
+validator_triggers = set(re.findall(r'\(Scopes::[A-Za-z_:]+,\s*"([a-z_][a-z0-9_]*)"', content))
 
 missing = log_triggers - validator_triggers
+print(f'Log triggers: {len(log_triggers)}')
+print(f'Validator triggers: {len(validator_triggers)}')
 print(f'Missing triggers: {len(missing)}')
-
-# Show first 50 missing
-for t in sorted(missing)[:50]:
+print()
+print('First 100 missing triggers:')
+for t in sorted(missing)[:100]:
     print(t)
-
-with open(r'G:\Modding\xTiger Update\xTiger\missing_triggers.txt', 'w') as f:
-    for t in sorted(missing):
-        f.write(t + '\n')

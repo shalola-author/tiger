@@ -375,30 +375,37 @@ impl Everything {
     }
 
     fn load_pdx_files(&mut self, loader: &ItemLoader) {
-        let path = PathBuf::from(loader.itype().path());
-        let recursive = loader.recursive();
-        let expect_count = path.components().count() + 1;
-        let exact_file = loader.itype().path().ends_with(loader.extension());
-        for mut block in self.fileset.filter_map_under(&path, |entry| {
-            // A file-valued path must not include descendants of a similarly named directory.
-            if (!exact_file || entry.path() == path)
-                && (recursive || entry.path().components().count() <= expect_count)
-                && entry.filename().to_string_lossy().ends_with(loader.extension())
-            {
-                PdxFile::read_encoded(entry, loader.encoding(), &self.parser)
-            } else {
-                None
-            }
-        }) {
-            if loader.whole_file() {
-                let fname = block.loc.filename();
-                // unwrap is safe here because of the ends_with check above.
-                let key = fname.strip_suffix(loader.extension()).unwrap();
-                let key = Token::new(key, block.loc);
-                (loader.adder())(&mut self.database, key, block);
-            } else {
-                for (key, block) in block.drain_definitions_warn() {
+        let paths = if loader.itype() == Item::HoldingType {
+            vec!["common/holdings", "common/districts"]
+        } else {
+            vec![loader.itype().path()]
+        };
+        for path_str in paths {
+            let path = PathBuf::from(path_str);
+            let recursive = loader.recursive();
+            let expect_count = path.components().count() + 1;
+            let exact_file = path_str.ends_with(loader.extension());
+            for mut block in self.fileset.filter_map_under(&path, |entry| {
+                // A file-valued path must not include descendants of a similarly named directory.
+                if (!exact_file || entry.path() == path)
+                    && (recursive || entry.path().components().count() <= expect_count)
+                    && entry.filename().to_string_lossy().ends_with(loader.extension())
+                {
+                    PdxFile::read_encoded(entry, loader.encoding(), &self.parser)
+                } else {
+                    None
+                }
+            }) {
+                if loader.whole_file() {
+                    let fname = block.loc.filename();
+                    // unwrap is safe here because of the ends_with check above.
+                    let key = fname.strip_suffix(loader.extension()).unwrap();
+                    let key = Token::new(key, block.loc);
                     (loader.adder())(&mut self.database, key, block);
+                } else {
+                    for (key, block) in block.drain_definitions_warn() {
+                        (loader.adder())(&mut self.database, key, block);
+                    }
                 }
             }
         }

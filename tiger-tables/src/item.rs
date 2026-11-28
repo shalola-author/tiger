@@ -622,7 +622,7 @@ impl Item {
             Item::GuestSystem => "common/guest_system/",
             Item::HeadDetermination => "common/culture/pillars/",
             Item::HoldingParameter => "common/holdings/",
-            Item::HoldingType => "common/holdings/",
+            Item::HoldingType => "common/holdings",
             Item::HolySiteParameter => "common/religion/holy_site_types/",
             Item::Hook => "common/hook_types/",
             Item::House => "common/dynasty_houses/",
