@@ -2621,6 +2621,33 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::TradeMonopoly, "is_complete_monopoly", Boolean),
     (Scopes::TradeMonopoly, "is_trade_monopoly_for_trade_good_category", Item(Item::TradeGoodCategory)),
     (Scopes::TradeMonopoly, "monopoly_type", Choice(&["exploitative", "complete"])),
+
+    // Trade market triggers
+    (Scopes::TradeMarket, "trade_good_need", Item(Item::TradeGoodType)),
+
+    // Trade good type triggers
+    (Scopes::TradeGoodType, "has_category", Item(Item::TradeGoodCategory)),
+
+    // Building triggers
+    (Scopes::LandedTitle, "building_levies", CompareValue),
+    (Scopes::Province, "building_levies", CompareValue),
+    (Scopes::LandedTitle, "building_max_garrison", CompareValue),
+    (Scopes::Province, "building_max_garrison", CompareValue),
+
+    // District/county triggers
+    (Scopes::LandedTitle, "county_has_district", Boolean),
+    (Scopes::Province, "county_has_district", Boolean),
+    (Scopes::LandedTitle, "county_has_province_with_terrain", Item(Item::Terrain)),
+
+    // Building flag triggers
+    (Scopes::HoldingType, "has_building_flag", Item(Item::BuildingFlag)),
+    (Scopes::HoldingType, "has_building_with_flag", Block(&[("flag", Item(Item::BuildingFlag))])),
+    (Scopes::Province, "has_building_with_flag", Block(&[("flag", Item(Item::BuildingFlag))])),
+
+    (Scopes::TradeRoute, "num_trade_markets", CompareValue),
+    (Scopes::TradeMonopoly, "is_complete_monopoly", Boolean),
+    (Scopes::TradeMonopoly, "is_trade_monopoly_for_trade_good_category", Item(Item::TradeGoodCategory)),
+    (Scopes::TradeMonopoly, "monopoly_type", Choice(&["exploitative", "complete"])),
     (Scopes::Province, "any_road_in_province", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
     (Scopes::Province, "production_of_trade_good_category_type", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
     (Scopes::Province, "production_of_trade_good_type", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
