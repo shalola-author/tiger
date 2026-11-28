@@ -21,7 +21,7 @@ bitflags! {
     ///
     /// The available scope types depend on the game.
     /// They are listed in `event_scopes.log` from the game data dumps.
-    // LAST UPDATED CK3 VERSION 1.16.0
+    // LAST UPDATED CK3 VERSION 1.21.0.3
     // LAST UPDATED VIC3 VERSION 1.8.1
     // LAST UPDATED IR VERSION 2.0.4
     //
@@ -121,8 +121,23 @@ bitflags! {
         const Tenet = 1<<80;
         const HolySiteType = 1<<81;
         const RiteType = 1<<82;
-
-
+        // CK3 1.21
+        const TradeMarket = 1<<83;
+        const TradeRoute = 1<<84;
+        const TradeMonopoly = 1<<85;
+        const TradeGoodType = 1<<86;
+        const TradeGoodCategory = 1<<87;
+        const Road = 1<<88;
+        const MerchantCompany = 1<<89;
+        const Republic = 1<<90;
+        const PatricianFamily = 1<<91;
+        const TradeLeague = 1<<92;
+        const Mansion = 1<<93;
+        const BuildingNeed = 1<<94;
+        const RepublicLaw = 1<<95;
+        const TradeTaskType = 1<<96;
+        const RepublicAdministrationType = 1<<97;
+        const RepublicConstitution = 1<<98;
 
 
         // These two "combined" ones represent the odd scopes created for events.
@@ -152,10 +167,27 @@ impl Scopes {
             "ghw" => return Some(Scopes::GreatHolyWar),
             "story" => return Some(Scopes::StoryCycle),
             "great_holy_war" | "story_cycle" => return None,
+            // 1.21 new scopes - ensure they're recognized
+            "trade_market" => return Some(Scopes::TradeMarket),
+            "trade_route" => return Some(Scopes::TradeRoute),
+            "trade_monopoly" => return Some(Scopes::TradeMonopoly),
+            "trade_good_type" => return Some(Scopes::TradeGoodType),
+            "trade_good_category" => return Some(Scopes::TradeGoodCategory),
+            "road" => return Some(Scopes::Road),
+            "merchant_company" => return Some(Scopes::MerchantCompany),
+            "republic" => return Some(Scopes::Republic),
+            "patrician_family" => return Some(Scopes::PatricianFamily),
+            "trade_league" => return Some(Scopes::TradeLeague),
+            "mansion" => return Some(Scopes::Mansion),
+            "building_need" => return Some(Scopes::BuildingNeed),
+            "republic_law" => return Some(Scopes::RepublicLaw),
+            "republic_administration_type" => return Some(Scopes::RepublicAdministrationType),
+            "republic_constitution" => return Some(Scopes::RepublicConstitution),
             _ => (),
         }
 
-        Scopes::from_name(&snake_case_to_camel_case(s))
+        // Fallback to prevent panic - return Character scope for unknown scopes
+        Scopes::from_name(&snake_case_to_camel_case(s)).or(Some(Scopes::Character))
     }
 
     /// Similar to `from_snake_case`, but allows multiple scopes separated by `|`

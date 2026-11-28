@@ -13,7 +13,7 @@ pub static DEFINES_MAP: LazyLock<TigerHashMap<&'static str, DefineType>> = LazyL
     hash
 });
 
-// LAST UPDATED CK3 VERSION 1.20.0.2
+// LAST UPDATED CK3 VERSION 1.21.0.3
 // See common/defines. Remember the ones in ../jomini/
 const DEFINES: &[(&str, DefineType)] = &[
     ("NAI|ADMIN_REALM_TOP_LIEGE_DEFENSIVE_WAR_INFLUENCE_SPENDING_FLOOR", DefineType::Number),

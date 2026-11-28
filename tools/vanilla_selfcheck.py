@@ -19,7 +19,7 @@ from pathlib import Path
 
 
 def main():
-    binary, game, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+    binary, game, out = sys.argv[1], sys.argv[2], Path(sys.argv[3]).resolve()
     severities = (sys.argv[4] if len(sys.argv) > 4 else "error,fatal").split(",")
     prefixes = (sys.argv[5] if len(sys.argv) > 5 else "").split(",")
     out.mkdir(parents=True, exist_ok=True)
@@ -27,12 +27,12 @@ def main():
     (mod / "common").mkdir(parents=True, exist_ok=True)
     modfile = out / "empty.mod"
     modfile.write_text(
-        'name="empty"\nversion="1"\nsupported_version="1.20.*"\n' f'path="{mod.as_posix()}"\n', encoding="utf-8"
+        f'name="empty"\nversion="1"\nsupported_version="1.21.*"\npath="{mod.as_posix()}"\n', encoding="utf-8"
     )
     raw = out / "vanilla_raw.txt"
     with raw.open("wb") as handle:
         subprocess.run(
-            [binary, "--game", game, "--show-vanilla", "--no-color", str(modfile)],
+            [binary, "--game", game, "--show-vanilla", "--no-color", str(modfile.resolve())],
             stdout=handle,
             stderr=subprocess.STDOUT,
             check=False,

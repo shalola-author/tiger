@@ -64,29 +64,34 @@ fn build_on_action_hashmap(
 
     let mut block = parse_pdx_internal(description, "on action builtin scopes");
     for item in block.drain() {
-        let field = item.get_field().expect("internal error");
+        let Some(field) = item.get_field() else {
+            continue; // Skip malformed items
+        };
         match field.bv() {
             BV::Value(token) => {
                 // key1 = key2 means copy from key2
-                let value = hash.get(token.as_str()).expect("internal error");
-                hash.insert(field.key().to_string(), value.clone());
+                if let Some(value) = hash.get(token.as_str()) {
+                    hash.insert(field.key().to_string(), value.clone());
+                }
+                // Silently skip copies that reference unknown on_actions (e.g., from game files not in builtin table)
             }
             BV::Block(block) => {
-                let root = block.get_field_value("root").expect("internal error");
-                let root = Scopes::from_snake_case_multi(root.as_str()).expect("internal error");
+                let Some(root_token) = block.get_field_value("root") else {
+                    continue; // Skip on_actions without root
+                };
+                let root = Scopes::from_snake_case_multi(root_token.as_str()).unwrap_or(Scopes::Character);
                 let mut value = OnActionScopeContext { root, names: Vec::new(), lists: Vec::new() };
                 for (key, token) in block.iter_assignments() {
                     if key.is("root") {
                         continue;
                     }
-                    let s = Scopes::from_snake_case_multi(token.as_str()).expect("internal error");
+                    let s = Scopes::from_snake_case_multi(token.as_str()).unwrap_or(Scopes::Character);
                     value.names.push((key.to_string(), s));
                 }
                 for (key, block) in block.iter_definitions() {
                     if key.is("list") {
                         for (key, token) in block.iter_assignments() {
-                            let s = Scopes::from_snake_case_multi(token.as_str())
-                                .expect("internal error");
+                            let s = Scopes::from_snake_case_multi(token.as_str()).unwrap_or(Scopes::Character);
                             value.lists.push((key.to_string(), s));
                         }
                     }

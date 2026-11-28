@@ -17,7 +17,7 @@ static SCOPE_TO_SCOPE_MAP: LazyLock<TigerHashMap<&'static str, (Scopes, Scopes)>
         hash
     });
 
-/// LAST UPDATED CK3 VERSION 1.20.0.4
+/// LAST UPDATED CK3 VERSION 1.21.0.3
 /// See `event_targets.log` from the game data dumps
 /// These are scope transitions that can be chained like `root.joined_faction.faction_leader`
 const SCOPE_TO_SCOPE: &[(Scopes, &str, Scopes)] = &[
@@ -309,6 +309,9 @@ const SCOPE_TO_SCOPE: &[(Scopes, &str, Scopes)] = &[
         "faith",
         Scopes::Faith,
     ),
+    (Scopes::TradeMarket, "trade_market_owner", Scopes::LandedTitle),
+    (Scopes::LandedTitle, "trade_market", Scopes::TradeMarket),
+    (Scopes::Character, "provinces", Scopes::Province),
 ];
 
 #[inline]
@@ -325,7 +328,7 @@ static SCOPE_PREFIX_MAP: LazyLock<TigerHashMap<&'static str, (Scopes, Scopes, Ar
         hash
     });
 
-/// LAST UPDATED CK3 VERSION 1.20.0.4
+/// LAST UPDATED CK3 VERSION 1.21.0.3
 /// See `event_targets.log` from the game data dumps
 /// These are absolute scopes (like character:100000) and scope transitions that require
 /// a key (like `root.cp:councillor_steward`)
@@ -364,6 +367,7 @@ const SCOPE_PREFIX: &[(Scopes, &str, Scopes, ArgumentValue)] = {
         (Scopes::Character, "court_position", Scopes::Character, Item(Item::CourtPosition)),
         (Scopes::None, "court_position_type", Scopes::CourtPositionType, Item(Item::CourtPosition)),
         (Scopes::Character, "cp", Scopes::Character, Item(Item::CouncilPosition)), // councillor
+        (Scopes::Character, "highest_liege_matching_rule", Scopes::Character, UncheckedValue),
         (Scopes::None, "culture", Scopes::Culture, Item(Item::Culture)),
         (Scopes::None, "culture_innovation", Scopes::CultureInnovation, Item(Item::Innovation)),
         (Scopes::None, "culture_pillar", Scopes::CulturePillar, Item(Item::CulturePillar)),
@@ -490,6 +494,8 @@ const SCOPE_PREFIX: &[(Scopes, &str, Scopes, ArgumentValue)] = {
         ),
         (Scopes::Character, "tax_collector_aptitude", Scopes::Value, Item(Item::TaxSlotType)),
         (Scopes::None, "title", Scopes::LandedTitle, Item(Item::Title)),
+        (Scopes::None, "trade_good_category", Scopes::TradeGoodCategory, Item(Item::TradeGoodCategory)),
+        (Scopes::None, "trade_good_type", Scopes::TradeGoodType, Item(Item::TradeGoodType)),
         (
             Scopes::Character,
             "top_participant_group",

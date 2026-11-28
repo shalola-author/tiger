@@ -30,17 +30,38 @@ const REMOVED: &[(&str, &str)] = &[
         "trait_xp",
         "history characters have no `trait_xp` in 1.20; use a dated `effect = { add_trait_xp = { trait = <trait> track = <track> value = <n> } }` instead",
     ),
+    // 1.21 removals
+    ("add_building_slot", "in 1.21 use the `extra_building_slot` modifier or the new building needs system"),
+    ("duchy_capital", "in 1.21 duchy capital buildings are replaced by the new building needs system"),
+    ("great_building", "in 1.21 great buildings are replaced by the new building needs system"),
+    ("is_upgrade", "in 1.21 building upgrades are handled by the new building needs system"),
+    ("rebuild_cost", "in 1.21 rebuild costs are handled by the new building needs system"),
+    ("county_faith_modifier", "in 1.21 replaced by `county_government_modifier`"),
+    ("duchy_capital_county_faith_modifier", "in 1.21 replaced by `duchy_capital_county_government_modifier`"),
+    ("province_faith_modifier", "in 1.21 replaced by `province_government_modifier`"),
+    ("start_diarchy", "in 1.16 replaced by `try_start_diarchy`"),
+    ("accept_invitation_for_character", "in 1.9 replaced by `accept_activity_invite` or `accept_activity_invite_without_travel`"),
+    ("spawn_activity", "in 1.9 removed"),
+    ("win_combat", "in 1.9 removed"),
 ];
 
 /// `(datafunction, hint)`, sorted by name, for data functions that no longer exist at all.
-const REMOVED_DATAFUNCTIONS: &[(&str, &str)] = &[(
-    "GetFaithDoctrine",
-    "in 1.20 a doctrine comes from `GetDoctrine('<key>')`, for example `GetDoctrine('<key>').GetName( GetPlayer.GetFaith )`",
-)];
+const REMOVED_DATAFUNCTIONS: &[(&str, &str)] = &[
+    (
+        "GetFaithDoctrine",
+        "in 1.20 a doctrine comes from `GetDoctrine('<key>')`, for example `GetDoctrine('<key>').GetName( GetPlayer.GetFaith )`",
+    ),
+    ("GetTradePostOwner", "in 1.21 use `trade_post_owner` event target"),
+    ("GetMerchantCompanyOwner", "in 1.21 use `merchant_company_owner` event target"),
+];
 
 /// `(datafunction, type it was taken from, hint)`, for data functions that moved on one type.
-const MOVED_DATAFUNCTIONS: &[(&str, &str, &str)] =
-    &[("GetOwner", "Activity", "an Activity has no owner in 1.20; use `GetHost`")];
+const MOVED_DATAFUNCTIONS: &[(&str, &str, &str)] = &[
+    ("GetOwner", "Activity", "an Activity has no owner in 1.20; use `GetHost`"),
+    ("GetTradeMarket", "Character", "in 1.21 use `trade_market` event target on province"),
+    ("GetTradeRoute", "Character", "in 1.21 use `trade_route` event target on character"),
+    ("GetTradeMonopoly", "Character", "in 1.21 use `trade_monopoly` event target on character"),
+];
 
 /// The hint for a key that older versions accepted, if there is one.
 pub fn removed_key_hint(key: &str) -> Option<&'static str> {
@@ -60,7 +81,7 @@ pub fn moved_datafunction_hint(name: &str, after: &str) -> Option<&'static str> 
     MOVED_DATAFUNCTIONS.iter().find(|(n, t, _)| *n == name && *t == after).map(|(.., hint)| *hint)
 }
 
-/// The hint for an item that older versions defined and 1.20 does not.
+/// The hint for an item that older versions defined and 1.21 does not.
 pub fn removed_item_hint(itype: Item, key: &str) -> Option<&'static str> {
     match (itype, key) {
         (Item::Trait, "scholar") => Some(SCHOLAR),
@@ -68,6 +89,12 @@ pub fn removed_item_hint(itype: Item, key: &str) -> Option<&'static str> {
         (Item::Lifestyle, "trait_track") => Some(
             "`add_trait_track_xp` does not exist in 1.20; use `add_trait_xp = { trait = <trait> track = <track> value = <n> }`",
         ),
+        // 1.21 removed/changed items
+        (Item::Trait, "landless_adventurer") => Some("in 1.21 landless adventurer is a government type, not a trait; use `government = landless_adventurer`"),
+        (Item::GovernmentType, "landless_adventurer") => Some("in 1.21 landless adventurer is now a government type"),
+        (Item::GovernmentType, "merchant") => Some("in 1.21 merchant is a new government type for landless characters"),
+        (Item::GovernmentType, "republic") => Some("in 1.21 republic is a new government type (patrician families)"),
+        (Item::GovernmentType, "administrative") => Some("in 1.21 administrative government has been reworked"),
         _ => None,
     }
 }

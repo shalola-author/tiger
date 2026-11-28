@@ -89,6 +89,7 @@ impl DbKind for Building {
         vd.field_validated("garrison_reinforcement_factor", validate_non_dynamic_script_value);
         // TODO: int
         vd.field_validated("construction_time", validate_non_dynamic_script_value);
+        vd.field_validated("district_level_requirement", validate_non_dynamic_script_value);
         vd.field_choice("type", &["regular", "special", "duchy_capital", "great_building"]);
 
         vd.multi_field_validated_block("assets", |block, data| {
@@ -182,6 +183,9 @@ impl DbKind for Building {
             vd.field_item("requires_dlc_flag", Item::DlcFeature);
             validate_modifiers(&mut vd, is_duchy_capital);
         });
+
+        // Check for unknown fields
+        vd.unknown_fields(|_, _| {});
     }
 
     fn set_property(&mut self, _key: &Token, _block: &Block, property: &str) {
@@ -275,8 +279,36 @@ fn validate_modifiers(vd: &mut Validator, is_duchy_capital: bool) {
     });
     vd.multi_field_validated_block("province_rite_modifier", |block, data| {
         let mut vd = Validator::new(block, data);
-        vd.req_field("parameter");
         vd.field_item("parameter", Item::DoctrineParameter);
+        vd.field_item("not_parameter", Item::DoctrineParameter);
+        validate_modifs(block, data, ModifKinds::Province, vd);
+    });
+    vd.multi_field_validated_block("market_modifier", |block, data| {
+        let vd = Validator::new(block, data);
+        validate_modifs(block, data, ModifKinds::TradeMarket, vd);
+    });
+    vd.multi_field_validated_block("market_culture_modifier", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.field_item("parameter", Item::CultureParameter);
+        vd.field_item("not_parameter", Item::CultureParameter);
+        validate_modifs(block, data, ModifKinds::TradeMarket, vd);
+    });
+    vd.multi_field_validated_block("market_rite_modifier", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.field_item("parameter", Item::DoctrineParameter);
+        vd.field_item("not_parameter", Item::DoctrineParameter);
+        validate_modifs(block, data, ModifKinds::TradeMarket, vd);
+    });
+    vd.multi_field_validated_block("county_potential_trade_good_modifier", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.req_field("trade_good");
+        vd.field_item("trade_good", Item::TradeGoodType);
+        validate_modifs(block, data, ModifKinds::County, vd);
+    });
+    vd.multi_field_validated_block("province_potential_trade_good_modifier", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.req_field("trade_good");
+        vd.field_item("trade_good", Item::TradeGoodType);
         validate_modifs(block, data, ModifKinds::Province, vd);
     });
     vd.multi_field_validated_block("province_terrain_modifier", |block, data| {
@@ -392,15 +424,15 @@ fn validate_modifiers(vd: &mut Validator, is_duchy_capital: bool) {
 
     vd.multi_field_validated_block("province_government_modifier", |block, data| {
         let mut vd = Validator::new(block, data);
-        vd.req_field("parameter");
         vd.field_item("parameter", Item::GovernmentFlag);
+        vd.field_item("not_parameter", Item::GovernmentFlag);
         validate_modifs(block, data, ModifKinds::Province, vd);
     });
 
     vd.multi_field_validated_block("character_government_modifier", |block, data| {
         let mut vd = Validator::new(block, data);
-        vd.req_field("parameter");
         vd.field_item("parameter", Item::GovernmentFlag);
+        vd.field_item("not_parameter", Item::GovernmentFlag);
         validate_modifs(block, data, ModifKinds::Character, vd);
     });
 }

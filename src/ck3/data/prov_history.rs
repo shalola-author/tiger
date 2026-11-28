@@ -119,6 +119,26 @@ impl ProvinceHistory {
             data.verify_exists(Item::HoldingType, token);
         }
         vd.field_list_items("buildings", Item::Building);
+        vd.multi_field_validated_block("districts", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.multi_field_validated_block("district", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.req_field("type");
+                // District types can be either HoldingType (from common/holdings/) or Building (from common/buildings/)
+                // Check both item types
+                vd.field_validated("type", move |bv, data| {
+                    if let Some(token) = bv.get_value() {
+                        let key = token.as_str();
+                        if !data.item_exists(Item::HoldingType, key) && !data.item_exists(Item::Building, key) {
+                            let msg = format!("district type `{key}` not found as holding type or building");
+                            warn(ErrorKey::MissingItem).msg(msg).loc(token).push();
+                        }
+                    }
+                });
+                vd.field_integer("level");
+                vd.field_list_items("buildings", Item::Building);
+            });
+        });
         vd.multi_field_item("special_building_slot", Item::SpecialBuilding);
         vd.multi_field_item("special_building", Item::SpecialBuilding);
         // TODO: check if province is duchy capital

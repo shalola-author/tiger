@@ -14,7 +14,7 @@ use crate::trigger::Trigger;
 
 use Trigger::*;
 
-/// LAST UPDATED CK3 VERSION 1.20.0.4
+/// LAST UPDATED CK3 VERSION 1.21.0.3
 pub fn scope_trigger(name: &Token, data: &Everything) -> Option<(Scopes, Trigger)> {
     let name_lc = name.as_str().to_ascii_lowercase();
 
@@ -77,7 +77,7 @@ static TRIGGER_MAP: LazyLock<TigerHashMap<&'static str, (Scopes, Trigger)>> = La
     hash
 });
 
-/// LAST UPDATED CK3 VERSION 1.20.0.4
+/// LAST UPDATED CK3 VERSION 1.21.0.3
 /// See `triggers.log` from the game data dumps
 /// special:
 ///    `<legacy>_track_perks`
@@ -1467,6 +1467,7 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
         ]),
     ),
     (Scopes::Character, "is_councillor", Boolean),
+    (Scopes::Character, "is_governor", Boolean),
     (Scopes::Character, "is_councillor_of", Scope(Scopes::Character)),
     (Scopes::Province, "is_county_capital", Boolean),
     (
@@ -2396,8 +2397,248 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
         "time_to_hook_expiry",
         Block(&[("target", Scope(Scopes::Character)), ("+value", CompareValue)]),
     ),
+    // 1.21 Trade/Merchant/Republic/Road triggers
     (
-        Scopes::LandedTitle,
+        Scopes::Road,
+        "any_road_province",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (Scopes::Road, "has_road_modifier", Item(Item::Modifier)),
+    (
+        Scopes::Road,
+        "has_road_modifier_duration_remaining",
+        Block(&[("modifier", Item(Item::Modifier)), ("+value", CompareValue)]),
+    ),
+    (Scopes::Road, "road_tier", CompareValue),
+    (
+        Scopes::TradeMarket,
+        "any_character_in_market",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_potential_trade_ally_in_market",
+        Block(&[
+            ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+            ("?limit", Block(&[])),
+            ("?effects", Block(&[])),
+        ]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_potential_trade_rival_in_market",
+        Block(&[
+            ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+            ("?limit", Block(&[])),
+            ("?effects", Block(&[])),
+        ]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_category_with_need",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_category_with_surplus",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_category_with_unfulfilled_need",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_good_with_need",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_good_with_surplus",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_good_with_unfulfilled_need",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_market_trade_good_category_production",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_market_trade_good_type_production",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_monopoly_for_market",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "any_trade_route_in_market",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "can_create_trade_monopoly",
+        Block(&[
+            ("?trade_good_category", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)),
+            ("?is_complete", Boolean),
+        ]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "has_competitiveness_modifier_for_character",
+        Block(&[("character", Scope(Scopes::Character)), ("modifier", Item(Item::Modifier))]),
+    ),
+    (
+        Scopes::TradeMarket,
+        "has_competitiveness_modifier_duration_remaining_for_character",
+        Block(&[
+            ("character", Scope(Scopes::Character)),
+            ("modifier", Item(Item::Modifier)),
+            ("+value", CompareValue),
+        ]),
+    ),
+    (Scopes::TradeMarket, "has_complete_trade_monopoly", Boolean),
+    (Scopes::TradeMarket, "has_trade_market_modifier", Item(Item::Modifier)),
+    (
+        Scopes::TradeMarket,
+        "has_trade_market_modifier_duration_remaining",
+        Block(&[("modifier", Item(Item::Modifier)), ("+value", CompareValue)]),
+    ),
+    (Scopes::TradeMarket, "trade_category_need", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_category_surplus", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_category_unfulfilled_need", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_good_exploitative_exports", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_good_need", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_good_surplus", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_good_unfulfilled_need", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_market_need_of_trade_good_type", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_market_production_of_trade_good_need_category", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_market_production_of_trade_good_type", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::TradeMarket, "trade_market_surplus_of_trade_good_type", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::None, "any_trade_good_category", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::None, "any_trade_good_type", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::TradeGoodType, "any_trade_category", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::TradeGoodType, "base_price", CompareValue),
+    (Scopes::TradeGoodType, "has_category", Item(Item::TradeGoodCategory)),
+    (Scopes::Character, "any_held_trade_market", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "any_owned_trade_post_district", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "any_potential_trade_ally_on_routes", Block(&[
+        ("?trade_market", Scope(Scopes::TradeMarket)),
+        ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+        ("?limit", Block(&[])),
+        ("?effects", Block(&[])),
+    ])),
+    (Scopes::Character, "any_potential_trade_rival_on_routes", Block(&[
+        ("?trade_market", Scope(Scopes::TradeMarket)),
+        ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+        ("?limit", Block(&[])),
+        ("?effects", Block(&[])),
+    ])),
+    (Scopes::Character, "any_top_trade_good_in_range", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "any_trade_category_traded_in", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "any_trade_good_traded_in", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "any_trade_monopoly_for_character", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "any_trade_need_category_traded_in", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "any_trade_route", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Character, "can_create_commission_trade_route", Block(&[
+        ("destination", Scope(Scopes::TradeMarket)),
+        ("trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+    ])),
+    (Scopes::Character, "can_have_trade_posts", Boolean),
+    (Scopes::Character, "character_has_trade_monopoly", Boolean),
+    (Scopes::Character, "has_away_hostages", Boolean),
+    (Scopes::Character, "has_commission_route_with", Scope(Scopes::Character)),
+    (Scopes::Character, "has_fewer_commission_routes_than", CompareValue),
+    (Scopes::Character, "highest_traded_good_category_xp_level", CompareValue),
+    (Scopes::Character, "is_assembly_member", Boolean),
+    (Scopes::Character, "is_major_assembly_member", Boolean),
+    (Scopes::Character, "is_minor_assembly_member", Boolean),
+    (Scopes::Character, "is_trader", Boolean),
+    (Scopes::Character, "lowest_traded_good_category_xp_level", CompareValue),
+    (Scopes::Character, "max_commission_routes", CompareValue),
+    (Scopes::Character, "max_trade_routes", CompareValue),
+    (Scopes::Character, "num_commission_routes", CompareValue),
+    (Scopes::Character, "num_trade_routes", CompareValue),
+    (Scopes::Character, "potential_trade_ally", Block(&[
+        ("trade_market", Scope(Scopes::TradeMarket)),
+        ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+    ])),
+    (Scopes::Character, "potential_trade_rival", Block(&[
+        ("trade_market", Scope(Scopes::TradeMarket)),
+        ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+    ])),
+    (Scopes::Character, "trade_competitiveness", CompareValue),
+    (Scopes::Character, "trade_income", CompareValue),
+    (Scopes::Character, "trade_post_count", CompareValue),
+    (Scopes::Character, "trade_post_limit", CompareValue),
+    (Scopes::Confederation, "any_trade_monopoly_for_confederation", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Confederation, "confederation_has_trade_monopoly", Boolean),
+    (Scopes::Confederation, "is_title_based", Boolean),
+    (Scopes::LandedTitle, "any_trade_monopoly_for_title", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::LandedTitle, "has_potential_for_trade_good", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+    (Scopes::LandedTitle, "title_has_trade_monopoly", Boolean),
+    (Scopes::LandedTitle, "trade_good_category_level", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
+    (Scopes::LandedTitle, "trade_good_category_xp", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
+    (Scopes::TradeRoute, "age_in_days", CompareValue),
+    (Scopes::TradeRoute, "age_in_months", CompareValue),
+    (Scopes::TradeRoute, "age_in_years", CompareValue),
+    (Scopes::TradeRoute, "any_road_on_route", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::TradeRoute, "any_trade_market_on_route", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::TradeRoute, "any_traded_good", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::TradeRoute, "current_capacity", CompareValue),
+    (Scopes::TradeRoute, "has_trade_route_modifier", Item(Item::Modifier)),
+    (
+        Scopes::TradeRoute,
+        "has_trade_route_modifier_duration_remaining",
+        Block(&[("modifier", Item(Item::Modifier)), ("+value", CompareValue)]),
+    ),
+    (Scopes::TradeRoute, "has_trader", Boolean),
+    (Scopes::TradeRoute, "is_buying_trade_good_in_market", Block(&[
+        ("trade_market", Scope(Scopes::TradeMarket)),
+        ("trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+    ])),
+    (Scopes::TradeRoute, "is_commission_route", Boolean),
+    (Scopes::TradeRoute, "is_distribution_route", Boolean),
+    (Scopes::TradeRoute, "is_profit_route", Boolean),
+    (Scopes::TradeRoute, "is_selling_trade_good_in_market", Block(&[
+        ("trade_market", Scope(Scopes::TradeMarket)),
+        ("trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+    ])),
+    (Scopes::TradeRoute, "last_tick_profit", CompareValue),
+    (Scopes::TradeRoute, "max_capacity", CompareValue),
+    (Scopes::TradeRoute, "max_trade_markets", CompareValue),
+    (Scopes::TradeRoute, "months_since_last_transaction", CompareValue),
+    (Scopes::TradeRoute, "num_fulfilled_needs", CompareValue),
+    (Scopes::TradeRoute, "num_trade_markets", CompareValue),
+    (Scopes::TradeMonopoly, "is_complete_monopoly", Boolean),
+    (Scopes::TradeMonopoly, "is_trade_monopoly_for_trade_good_category", Item(Item::TradeGoodCategory)),
+    (Scopes::TradeMonopoly, "monopoly_type", Choice(&["exploitative", "complete"])),
+    (Scopes::Province, "any_road_in_province", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::Province, "production_of_trade_good_category_type", Block(&[("target", ScopeOrItem(Scopes::TradeGoodCategory, Item::TradeGoodCategory)), ("+value", CompareValue)])),
+    (Scopes::Province, "production_of_trade_good_type", Block(&[("target", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)), ("+value", CompareValue)])),
+    (Scopes::Province, "province_size_level", CompareValue),
+    (Scopes::Province, "route_length", Block(&[("target", Scope(Scopes::Province)), ("+value", CompareValue)])),
+    (Scopes::Province, "total_monthly_tax_income", CompareValueWarnEq),
+    (Scopes::TradeGoodCategory, "any_trade_good_in_category", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::TradeGoodCategory, "has_trade_good_category_xp_track", Boolean),
+    // Republic triggers
+    (Scopes::Character, "can_lobby", Boolean),
+    (Scopes::Character, "is_assembly_member", Boolean),
+    (Scopes::Character, "is_major_assembly_member", Boolean),
+    (Scopes::Character, "is_minor_assembly_member", Boolean),
+    (Scopes::Character, "republic_constitution_valid", Boolean),
+    // Building needs
+    (Scopes::HoldingType, "building_needs_met", Boolean),
+    (Scopes::HoldingType, "road_connected", Boolean),
+    (Scopes::LandedTitle,
         "title_create_faction_type_chance",
         Block(&[
             ("type", Item(Item::Faction)),
@@ -2562,6 +2803,12 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::Character, "years_as_ruler", CompareValueWarnEq),
     (Scopes::None, "years_from_game_start", CompareValueWarnEq),
     (Scopes::Character, "years_in_diarchy", CompareValueWarnEq),
+    // 1.21 removed triggers
+    (Scopes::HoldingType, "can_build", Removed("1.21", "replaced by the new building needs system")),
+    (Scopes::LandedTitle, "is_duchy_capital", Removed("1.21", "replaced by duchy capital building need")),
+    (Scopes::LandedTitle, "is_great_building", Removed("1.21", "replaced by great building need")),
+    (Scopes::Character, "is_merchant", Removed("1.21", "replaced by government = merchant check")),
+    (Scopes::Character, "is_republic", Removed("1.21", "replaced by government = republic check")),
     (
         Scopes::Character,
         "yields_alliance",
@@ -2587,7 +2834,7 @@ static TRIGGER_COMPLEX_MAP: LazyLock<TigerHashMap<&'static str, (Scopes, Argumen
         hash
     });
 
-/// LAST UPDATED CK3 VERSION 1.15.0
+/// LAST UPDATED CK3 VERSION 1.21.0.3
 /// See `triggers.log` from the game data dumps
 /// `(inscopes, trigger name, argtype, outscopes)`
 /// Currently only works with single argument triggers

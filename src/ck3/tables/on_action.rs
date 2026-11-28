@@ -1,4 +1,4 @@
-// LAST UPDATED CK3 VERSION 1.20.0.4
+// LAST UPDATED CK3 VERSION 1.21.0.3
 pub const ON_ACTION_SCOPES: &str = "
 	on_accolade_rank_change = {
 		root = accolade
@@ -515,6 +515,158 @@ pub const ON_ACTION_SCOPES: &str = "
 		root = character
 		travel_plan = travel_plan
 		old_travel_leader = character
+	}
+
+	// 1.21 Trade/Merchant/Republic on_actions
+	on_trade_monopoly_invalidated = {
+		root = trade_monopoly
+		character_owner = character
+		confederation_owner = confederation
+		title_owner = landed_title
+	}
+	on_trade_route_created = {
+		root = trade_route
+		trade_market = trade_market
+		trader = character
+	}
+	on_trade_route_destroyed = on_trade_route_created
+	on_trade_route_edited = {
+		root = trade_route
+		trade_market = trade_market
+		trader = character
+		old_primary_trade_good = trade_good_type
+	}
+	on_trade_good_category_level_down = {
+		root = landed_title
+		trade_good_category = trade_good_category
+	}
+	on_trade_good_category_level_up = on_trade_good_category_level_down
+	on_trader_assigned = {
+		root = trade_route
+		trader = character
+	}
+	on_gdp_trader_arrived_at_market = {
+		root = character
+		trade_market = trade_market
+		trade_route = trade_route
+	}
+	on_gdp_trader_continue_activity = {
+		root = character
+		trade_market = trade_market
+		trade_route = trade_route
+	}
+	on_gdp_trade_route_maturity_pulse = {
+		root = trade_route
+	}
+	on_gdp_merchant_company_debt_pulse = {
+		root = merchant_company
+	}
+	on_gdp_merchant_company_debt_grace_pulse = {
+		root = merchant_company
+	}
+	on_gdp_merchant_company_debt_monthly_pulse = {
+		root = merchant_company
+	}
+	on_gdp_merchant_yearly_events = {
+		root = merchant_company
+	}
+	on_gdp_merchant_population_global_pulse = {
+		root = merchant_company
+	}
+	on_gdp_merchant_ai_trade_monopoly_pulse = {
+		root = merchant_company
+	}
+	on_gdp_merchant_ai_prestige_purchase_pulse = {
+		root = merchant_company
+	}
+	on_gdp_republic_popular_opinion_pulse = {
+		root = republic
+	}
+	on_gdp_republic_popular_opinion_mild_pos = {
+		root = republic
+	}
+	on_gdp_republic_popular_opinion_strong_pos = {
+		root = republic
+	}
+	on_gdp_republic_popular_opinion_mild_neg = {
+		root = republic
+	}
+	on_gdp_republic_popular_opinion_severe_neg = {
+		root = republic
+	}
+	on_gdp_republic_unrest_severity_1 = {
+		root = republic
+	}
+	on_gdp_republic_unrest_severity_2 = {
+		root = republic
+	}
+	on_gdp_republic_unrest_severity_3 = {
+		root = republic
+	}
+	on_gdp_republic_unrest_demand = {
+		root = republic
+	}
+	on_gdp_trade_envoys_resume_pulse = {
+		root = character
+		trade_market = trade_market
+	}
+	on_gdp_trade_league_ai_trade_monopoly_pulse = {
+		root = trade_league
+	}
+	on_gdp_silk_road_network = {
+		root = landed_title
+	}
+	on_gdp_tgf_travelling_merchant_pulse = {
+		root = character
+	}
+	fp1_trade_events_cycle = {
+		root = landed_title
+	}
+	fp1_trade_events_random = {
+		root = landed_title
+	}
+	spawn_trade_opportunity_contract_on_action = {
+		root = character
+	}
+	task_republic_market_oversight_side_effects = {
+		root = character
+	}
+	task_republic_trade_logistics_side_effects = {
+		root = character
+	}
+	stewardship_road_building_chain = {
+		root = character
+		province = province
+	}
+	republic_promote_candidate_scheme_success = {
+		root = scheme
+		candidate = character
+	}
+	merchant_base_trade_opportunity_scheme_on_going_events = {
+		root = scheme
+	}
+	merchant_silk_road_caravan_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_silk_road_network_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_seek_debtors_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_sabotage_competition_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_alleviate_upheaval_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_promote_goods_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_smuggle_goods_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_negotiate_tolls_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_support_guilds_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_challenge_competitor_trade_opportunity_scheme_on_going_events = merchant_base_trade_opportunity_scheme_on_going_events
+	merchant_base_patron_contract_scheme_on_going_events = {
+		root = scheme
+	}
+	merchant_patron_hobnob_patron_contract_scheme_on_going_events = merchant_base_patron_contract_scheme_on_going_events
+	gdp_merchant_pool_pulse = {
+		root = character
+	}
+	gdp_fraud_in_broad_daylight = {
+		root = character
+	}
+	tgp_fraud_in_broad_daylight = {
+		root = character
 	}
 
 	on_war_transferred = {

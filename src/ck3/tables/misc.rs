@@ -1,6 +1,6 @@
 //! Miscellaneous tables used to back `Item` variants.
 
-// LAST UPDATED CK3 VERSION 1.20.0.2
+// LAST UPDATED CK3 VERSION 1.21.0.3
 // Taken from the game's own error message for an invalid `ai_recipients`.
 // The list in _character_interactions.info is out of date: it has `challenger` and `antipopes`,
 // which the game rejects, and lacks `religious_head_challenger(s)`.
@@ -290,6 +290,7 @@ pub const DLC_FEATURES_CK3: &[&str] = &[
     "celestial_court_attire",
     "symbols_of_authority",
     "songs_of_the_realm",
+    "silk_and_silver",
 ];
 
 /// A list of music provided by DLCs, for people who don't have them

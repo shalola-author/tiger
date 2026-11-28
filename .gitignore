@@ -7,6 +7,8 @@ massif.out*
 flamegraph*.svg
 *.swp
 benches/ck3.toml
+.kilo/
+out/
 
 # Random testing stuff not useful to anyone else in its current form
 cerr1

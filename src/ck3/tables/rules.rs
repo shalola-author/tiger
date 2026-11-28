@@ -8,7 +8,7 @@
 /// `root` is the root of the scope context. Other fields are added named scopes.
 ///
 /// For ease of updating, the rules are in the order they are found in the game files.
-// LAST UPDATED CK3 VERSION 1.16.2.3
+// LAST UPDATED CK3 VERSION 1.21.0.3
 // Taken from information in common/scripted_rules/00_rules.txt
 pub const SCRIPTED_RULES: &str = "
 	can_command_troops = {

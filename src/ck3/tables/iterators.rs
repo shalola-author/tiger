@@ -23,7 +23,7 @@ static ITERATOR_MAP: LazyLock<TigerHashMap<&'static str, (Scopes, Scopes)>> = La
     hash
 });
 
-/// LAST UPDATED CK3 VERSION 1.20.0.4
+/// LAST UPDATED CK3 VERSION 1.21.0.3
 /// See `effects.log` from the game data dumps
 /// These are the list iterators. Every entry represents
 /// a every_, ordered_, random_, and any_ version.
@@ -429,6 +429,10 @@ const ITERATOR: &[(Scopes, &str, Scopes)] = &[
     (Scopes::None, "trait_in_category", Scopes::Trait),
     (Scopes::Character, "traveling_family_member", Scopes::Character),
     (Scopes::Character, "tributary", Scopes::Character),
+    (Scopes::Character, "trade_route", Scopes::TradeRoute),
+    (Scopes::TradeRoute, "trade_market_on_route", Scopes::TradeMarket),
+    (Scopes::TradeRoute, "traded_good", Scopes::TradeGoodType),
+    (Scopes::TradeRoute, "road_on_route", Scopes::Road),
     (Scopes::Character, "truce_holder", Scopes::Character),
     (Scopes::Character, "truce_target", Scopes::Character),
     (Scopes::Character, "unassigned_taxpayers", Scopes::Character),

@@ -2844,3 +2844,208 @@ pub fn validate_change_tenet_popularity(
     }
     vd.field_script_value("change", sc);
 }
+
+// 1.21 Trade/Merchant/Republic/Road effect validations
+
+pub fn validate_add_trade_good_category_xp(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("target");
+        vd.field_target("target", sc, Scopes::LandedTitle);
+        vd.req_field("xp");
+        vd.field_script_value("xp", sc);
+    }
+}
+
+pub fn validate_add_trade_good_price_modifier(
+    _key: &Token,
+    bv: &BV,
+    data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, data);
+        vd.req_field("trade_good_type");
+        vd.field_target("trade_good_type", sc, Scopes::TradeGoodType);
+        vd.req_field("modifier");
+        vd.field_item("modifier", Item::Modifier);
+        vd.field_validated_block_sc("duration", sc, validate_duration);
+    }
+}
+
+pub fn validate_add_trade_post_district(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("district");
+        vd.field_target("district", sc, Scopes::Province);
+        vd.req_field("owner");
+        vd.field_target("owner", sc, Scopes::Character);
+    }
+}
+
+pub fn validate_create_commission_trade_route(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("destination");
+        vd.field_target("destination", sc, Scopes::TradeMarket);
+        vd.req_field("trade_good_type");
+        vd.field_target("trade_good_type", sc, Scopes::TradeGoodType);
+    }
+}
+
+pub fn validate_create_profit_trade_route(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("trade_good_type");
+        vd.field_target("trade_good_type", sc, Scopes::TradeGoodType);
+    }
+}
+
+pub fn validate_grant_trade_monopoly(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("trade_market");
+        vd.field_target("trade_market", sc, Scopes::TradeMarket);
+        vd.req_field("trade_good_category");
+        vd.field_target("trade_good_category", sc, Scopes::TradeGoodCategory);
+        vd.field_target("owner", sc, Scopes::Character);
+    }
+}
+
+pub fn validate_revoke_trade_monopoly(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("trade_monopoly");
+        vd.field_target("trade_monopoly", sc, Scopes::TradeMonopoly);
+    }
+}
+
+pub fn validate_start_lobbying(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("law");
+        vd.field_target("law", sc, Scopes::RepublicLaw);
+        vd.req_field("side");
+        vd.field_choice("side", &["yes", "no"]);
+    }
+}
+
+pub fn validate_change_republic_law(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("law");
+        vd.field_target("law", sc, Scopes::RepublicLaw);
+        vd.req_field("new_level");
+        vd.field_script_value("new_level", sc);
+    }
+}
+
+pub fn validate_elect_doge(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("candidate");
+        vd.field_target("candidate", sc, Scopes::Character);
+    }
+}
+
+pub fn validate_upgrade_mansion(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("mansion");
+        vd.field_target("mansion", sc, Scopes::Mansion);
+    }
+}
+
+pub fn validate_build_road(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("from");
+        vd.field_target("from", sc, Scopes::Province);
+        vd.req_field("to");
+        vd.field_target("to", sc, Scopes::Province);
+        vd.field_script_value("tier", sc);
+    }
+}
+
+pub fn validate_set_building_need(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("need");
+        vd.field_target("need", sc, Scopes::BuildingNeed);
+        vd.req_field("level");
+        vd.field_script_value("level", sc);
+    }
+}

@@ -52,6 +52,8 @@ impl DbKind for CharacterInteraction {
             } else if target_type.is("title") {
                 sc.define_name("target", Scopes::LandedTitle, target_type);
                 sc.define_name("landed_title", Scopes::LandedTitle, target_type);
+            } else if target_type.is("trade_good_category") {
+                sc.define_name("target", Scopes::TradeGoodCategory, target_type);
             }
         } else if let Some(interface) = block.get_field_value("interface") {
             if interface.is("interfere_in_war") || interface.is("call_ally") {

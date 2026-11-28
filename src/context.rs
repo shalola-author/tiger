@@ -13,6 +13,24 @@ use crate::token::{Loc, Token};
 /// When reporting an unknown scope, list alternative scope names if there are not more than this.
 const MAX_SCOPE_NAME_LIST: usize = 6;
 
+/// Known GDP trade event scope names that are created dynamically via `save_scope_as`
+/// and should not trigger strict_scopes warnings.
+const GDP_SCOPE_NAMES: &[&str] = &[
+    "tgf_good",
+    "tgf_route",
+    "tgf_market",
+    "tgf_source_province",
+    "tgf_trader",
+    "tgf_market_holder",
+    "tgf_category",
+    "tgf_rival",
+    "tgf_source_county",
+    "tgf_source_culture",
+    "contribution_trade_good",
+    "route_owner",
+    "associate",
+];
+
 /// The `ScopeContext` represents what we know about the scopes leading to the `Block`
 /// currently being validated.
 #[derive(Clone, Debug)]
@@ -964,7 +982,7 @@ impl ScopeContext {
         } else {
             let idx = self.named.len();
             self.named.push(ScopeEntry::deduce(token));
-            if self.strict_scopes {
+            if self.strict_scopes && !GDP_SCOPE_NAMES.contains(&name) {
                 if !self.no_warn {
                     let msg = format!("scope:{name} might not be available here");
                     let mut builder = err(ErrorKey::StrictScopes).weak().msg(msg);
@@ -1591,7 +1609,8 @@ fn scope_type_from_name(name: &str) -> Option<Scopes> {
         | "liege"
         | "courtier"
         | "guest"
-        | "host" => Some(Scopes::Character),
+        | "host"
+        | "associate" => Some(Scopes::Character),
         "army" => Some(Scopes::Army),
         "artifact" => Some(Scopes::Artifact),
         "barony" | "county" | "title" | "landed_title" => Some(Scopes::LandedTitle),
@@ -1606,6 +1625,17 @@ fn scope_type_from_name(name: &str) -> Option<Scopes> {
         "story" => Some(Scopes::StoryCycle),
         "travel_plan" => Some(Scopes::TravelPlan),
         "war" => Some(Scopes::War),
+        // 1.21 GDP trade event scopes
+        "tgf_good" => Some(Scopes::TradeGoodType),
+        "tgf_route" => Some(Scopes::TradeRoute),
+        "tgf_market" => Some(Scopes::TradeMarket),
+        "tgf_source_province" => Some(Scopes::Province),
+        "tgf_trader" => Some(Scopes::Character),
+        "tgf_market_holder" => Some(Scopes::Character),
+        "tgf_category" => Some(Scopes::TradeGoodCategory),
+        "tgf_rival" => Some(Scopes::Character),
+        "tgf_source_county" => Some(Scopes::LandedTitle),
+        "tgf_source_culture" => Some(Scopes::Culture),
         _ => None,
     }
 }

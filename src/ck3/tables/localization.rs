@@ -6,7 +6,7 @@ use crate::item::Item;
 pub(crate) static BUILTIN_MACROS_CK3: LazyLock<TigerHashSet<&'static str>> =
     LazyLock::new(|| BUILTIN_MACROS.iter().copied().collect());
 
-// LAST UPDATED CK3 VERSION 1.12.3
+// LAST UPDATED CK3 VERSION 1.21.0.3
 // The table entries were collected by analyzing tiger's own output.
 const BUILTIN_MACROS: &[&str] = &[
     "1",
@@ -443,7 +443,7 @@ pub(crate) static COMPLEX_TOOLTIPS_CK3: LazyLock<TigerHashMap<&'static str, Opti
 /// Handling of `#TOOLTIP:tag:value` formatting in localization. The table contains the tag strings
 /// and the corresponding item type of the value. If the item type is `None`, it means the value is
 /// a runtime id which cannot be validated statically.
-// LAST UPDATED CK3 VERSION 1.12.3
+// LAST UPDATED CK3 VERSION 1.21.0.3
 // The list of tag types can be found in localization/english/tooltip_structs_l_english.yml
 // The table entries were verified by deleting the `#TOOLTIP:` part of the entries and viewing
 // examples of them in-game.
