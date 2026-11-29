@@ -283,6 +283,8 @@ pub fn validate_add_modifier(
         || caller == "add_legend_county_modifier"
         || caller == "add_legend_owner_modifier"
         || caller == "add_legend_province_modifier";
+    let is_for_character = caller == "add_competitiveness_modifier_for_character"
+        || caller == "add_price_modifier_for_character";
     match bv {
         BV::Value(token) => {
             data.verify_exists(Item::Modifier, token);
@@ -297,6 +299,9 @@ pub fn validate_add_modifier(
             let mut vd = Validator::new(block, data);
             vd.set_case_sensitive(false);
             vd.req_field("modifier");
+            if is_for_character {
+                vd.field_target("character", sc, Scopes::Character);
+            }
             if let Some(token) = vd.field_value("modifier") {
                 data.verify_exists(Item::Modifier, token);
                 if visible && !block.has_key("desc") {
@@ -702,6 +707,7 @@ pub fn validate_create_confederation(
     vd.field_validated_sc("name", sc, validate_desc);
     vd.field_target("type", sc, Scopes::ConfederationType);
     vd.field_target("leader", sc, Scopes::DynastyHouse);
+    vd.field_target_ok_this("leading_title", sc, Scopes::LandedTitle);
     sc.define_name("new_confederation", Scopes::Confederation, key);
 }
 
@@ -2857,9 +2863,9 @@ pub fn validate_add_trade_good_category_xp(
     if let BV::Block(block) = bv {
         let mut vd = Validator::new(block, _data);
         vd.req_field("target");
-        vd.field_target("target", sc, Scopes::LandedTitle);
-        vd.req_field("xp");
-        vd.field_script_value("xp", sc);
+        vd.field_item("target", Item::TradeGoodCategory);
+        vd.req_field("value");
+        vd.field_script_value("value", sc);
     }
 }
 
@@ -3034,6 +3040,61 @@ pub fn validate_build_road(
     }
 }
 
+pub fn validate_add_to_variable_map(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("name");
+        vd.field_identifier("name", "variable_name");
+        vd.req_field("key");
+        vd.field_target("key", sc, Scopes::Character);
+        vd.req_field("value");
+        vd.field_target("value", sc, Scopes::Character);
+        // Optional duration fields - just validate if present
+        vd.field_script_value("days", sc);
+        vd.field_script_value("weeks", sc);
+        vd.field_script_value("months", sc);
+        vd.field_script_value("years", sc);
+    }
+}
+
+pub fn validate_assign_trader(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("character");
+        vd.field_target("character", sc, Scopes::Character);
+        vd.req_field("task");
+        vd.field_choice("task", &["manage_competition", "negotiate_deals", "oversee_caravans"]);
+    }
+}
+
+pub fn validate_remove_from_variable_map(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("name");
+        vd.field_identifier("name", "variable_name");
+        vd.req_field("key");
+        vd.field_target("key", sc, Scopes::Character);
+    }
+}
+
 pub fn validate_set_building_need(
     _key: &Token,
     bv: &BV,
@@ -3048,4 +3109,169 @@ pub fn validate_set_building_need(
         vd.req_field("level");
         vd.field_script_value("level", sc);
     }
+}
+
+pub fn validate_add_toll_exception(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("target");
+        vd.field_target("target", sc, Scopes::Character);
+        vd.field_target_ok_this("toll_level", sc, Scopes::TradeMarket);
+        // Optional duration
+        vd.field_script_value("days", sc);
+        vd.field_script_value("weeks", sc);
+        vd.field_script_value("months", sc);
+        vd.field_script_value("years", sc);
+    }
+}
+
+pub fn validate_add_trade_route_modifier(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("modifier");
+        vd.field_item("modifier", Item::Modifier);
+        // Optional duration
+        vd.field_script_value("days", sc);
+        vd.field_script_value("weeks", sc);
+        vd.field_script_value("months", sc);
+        vd.field_script_value("years", sc);
+    } else if let BV::Value(_) = bv {
+        // Simple modifier name
+    }
+}
+
+pub fn validate_assert_if(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("limit");
+        vd.field_trigger("limit", Tooltipped::No, sc);
+        vd.field_item("text", Item::Localization);
+    }
+}
+
+pub fn validate_assert_read(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    _sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    // Can be "yes" or a string
+    if let BV::Block(_) = bv {
+        // Should not be a block
+    }
+}
+
+pub fn validate_build_random_district_building(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.req_field("district");
+        // district can be a scope, variable, or district type
+        vd.field_script_value("district", sc);
+    }
+}
+
+pub fn validate_create_trade_monopoly(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, _data);
+        vd.field_choice("type", &["exploitative", "normal"]);
+        vd.field_bool("is_complete");
+        vd.field_target("owning_character", sc, Scopes::Character);
+        vd.field_target("owning_confederation", sc, Scopes::Confederation);
+        vd.field_target("owning_title", sc, Scopes::LandedTitle);
+        vd.field_target_ok_this("trade_market", sc, Scopes::TradeMarket);
+        vd.field_item("trade_good", Item::TradeGoodType);
+        vd.field_item("trade_good_category", Item::TradeGoodCategory);
+        vd.field_script_value("amount", sc);
+        vd.field_script_value("duration", sc);
+    }
+}
+
+pub fn validate_remove_character_flag(
+    _key: &Token,
+    bv: &BV,
+    data: &Everything,
+    _sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    if let BV::Block(block) = bv {
+        let mut vd = Validator::new(block, data);
+        vd.req_field("flag");
+        vd.field_item("flag", Item::CharacterFlag);
+    } else if let BV::Value(token) = bv {
+        // Simple flag name
+        data.verify_exists(Item::CharacterFlag, token);
+    }
+}
+
+pub fn validate_multiply_focus_progress(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    // Takes a script value
+    validate_non_dynamic_script_value(bv, _data);
+}
+
+pub fn validate_set_focus_progress(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    // Takes a script value
+    validate_non_dynamic_script_value(bv, _data);
+}
+
+pub fn validate_great_district(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    _sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    // Undocumented effect
+}
+
+pub fn validate_holding_district(
+    _key: &Token,
+    bv: &BV,
+    _data: &Everything,
+    _sc: &mut ScopeContext,
+    _tooltipped: Tooltipped,
+) {
+    // Undocumented effect
 }

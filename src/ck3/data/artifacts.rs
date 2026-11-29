@@ -1,57 +1,13 @@
-use crate::block::{BV, Block};
-use crate::ck3::modif::ModifKinds;
-use crate::ck3::tables::misc::{ARTIFACT_RARITIES, SUPPORT_TYPES};
+use crate::block::Block;
 use crate::context::ScopeContext;
 use crate::db::{Db, DbKind};
 use crate::everything::Everything;
 use crate::item::{Item, ItemLoader};
-use crate::modif::{validate_modifs, verify_modif_exists};
-use crate::report::{ErrorKey, Severity, warn};
 use crate::scopes::Scopes;
 use crate::token::Token;
 use crate::tooltipped::Tooltipped;
+use crate::trigger::validate_trigger;
 use crate::validator::Validator;
-
-#[derive(Clone, Debug)]
-pub struct ArtifactSlot {}
-
-inventory::submit! {
-    ItemLoader::Normal(Item::ArtifactSlot, ArtifactSlot::add)
-}
-
-impl ArtifactSlot {
-    pub fn add(db: &mut Db, key: Token, block: Block) {
-        db.add(Item::ArtifactSlot, key, block, Box::new(Self {}));
-    }
-}
-
-impl DbKind for ArtifactSlot {
-    fn add_subitems(&self, _key: &Token, block: &Block, db: &mut Db) {
-        if let Some(slot_type) = block.get_field_value("type") {
-            db.add_flag(Item::ArtifactSlotType, slot_type.clone());
-        }
-    }
-
-    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
-        let mut vd = Validator::new(block, data);
-        data.verify_exists(Item::Localization, key);
-        vd.field_item("type", Item::ArtifactSlotType);
-        vd.field_choice("category", &["inventory", "court"]);
-        vd.field_bool("allow_any_type_or_category");
-        vd.field_bool("holy_site");
-        vd.field_trigger_rooted("available", Tooltipped::No, Scopes::Character);
-        vd.field_trigger_rooted("available_holy_site", Tooltipped::No, Scopes::HolySite);
-        if let Some(category) = block.get_field_value("category") {
-            // TODO: this can probably be simplified
-            if category.is("inventory") {
-                let icon = vd.field_value("icon").unwrap_or(key);
-                data.verify_icon("NGameIcons|INVENTORY_SLOT_ICON_PATH", icon, ".dds");
-            } else if let Some(icon) = vd.field_value("icon") {
-                data.verify_icon("NGameIcons|INVENTORY_SLOT_ICON_PATH", icon, ".dds");
-            }
-        }
-    }
-}
 
 #[derive(Clone, Debug)]
 pub struct ArtifactType {}
@@ -69,123 +25,36 @@ impl ArtifactType {
 impl DbKind for ArtifactType {
     fn validate(&self, key: &Token, block: &Block, data: &Everything) {
         let mut vd = Validator::new(block, data);
-        let loca = format!("artifact_{key}");
+
+        data.verify_exists(Item::Localization, key);
+        let loca = format!("{key}_desc");
         data.verify_exists_implied(Item::Localization, &loca, key);
 
-        vd.field_item("slot", Item::ArtifactSlotType);
-        vd.field_list_items("required_features", Item::ArtifactFeatureGroup);
-        vd.field_list_items("optional_features", Item::ArtifactFeatureGroup);
+        vd.field_item("rarity", Item::ArtifactRarity);
+        vd.field_item("slot", Item::ArtifactSlot);
+        vd.field_bool("can_be_gifted");
+        vd.field_bool("can_be_stolen");
+        vd.field_bool("is_unique");
+        vd.field_list_items("required_features", Item::ArtifactFeature);
+        vd.field_list_items("optional_features", Item::ArtifactFeature);
+        vd.field_validated_block("required_features", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.multi_field_item("", Item::ArtifactFeature);
+        });
+        vd.field_validated_block("optional_features", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.multi_field_item("", Item::ArtifactFeature);
+        });
         vd.field_bool("can_reforge");
+        vd.field_bool("can_repair");
         vd.field_item("default_visuals", Item::ArtifactVisual);
-    }
-}
 
-#[derive(Clone, Debug)]
-pub struct ArtifactTemplate {}
-
-inventory::submit! {
-    ItemLoader::Normal(Item::ArtifactTemplate, ArtifactTemplate::add)
-}
-
-impl ArtifactTemplate {
-    pub fn add(db: &mut Db, key: Token, block: Block) {
-        db.add(Item::ArtifactTemplate, key, block, Box::new(Self {}));
-    }
-}
-
-impl DbKind for ArtifactTemplate {
-    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
-        let mut vd = Validator::new(block, data);
-        let mut sc = ScopeContext::new(Scopes::Character, key);
-        sc.define_name("artifact", Scopes::Artifact, key);
-
-        vd.field_trigger("can_equip", Tooltipped::Yes, &mut sc);
-        vd.field_trigger("can_benefit", Tooltipped::Yes, &mut sc);
-        vd.field_trigger("can_reforge", Tooltipped::Yes, &mut sc);
-        vd.field_trigger("can_repair", Tooltipped::Yes, &mut sc);
-
-        vd.field_validated_block("fallback", |block, data| {
-            let vd = Validator::new(block, data);
-            validate_modifs(block, data, ModifKinds::Character, vd);
+        vd.field_validated_block("on_held", |block, data| {
+            let mut vd = Validator::new(block, data);
         });
-
-        vd.field_script_value("ai_score", &mut sc);
-        vd.field_bool("unique");
-        let mut sc = ScopeContext::new(Scopes::Faith, key);
-        sc.define_name("artifact", Scopes::Artifact, key);
-        vd.field_trigger("is_holy_relic", Tooltipped::No, &mut sc);
-    }
-}
-
-#[derive(Clone, Debug)]
-pub struct ArtifactVisual {}
-
-inventory::submit! {
-    ItemLoader::Normal(Item::ArtifactVisual, ArtifactVisual::add)
-}
-
-impl ArtifactVisual {
-    pub fn add(db: &mut Db, key: Token, block: Block) {
-        db.add(Item::ArtifactVisual, key, block, Box::new(Self {}));
-    }
-}
-
-impl DbKind for ArtifactVisual {
-    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
-        let mut vd = Validator::new(block, data);
-        let mut sc = ScopeContext::new(Scopes::Character, key);
-        sc.define_name("artifact", Scopes::Artifact, key);
-        sc.define_name("owner", Scopes::Character, key);
-        // The scopes saved by the effect that creates or reforges the artifact are passed in
-        sc.set_strict_scopes(false);
-
-        vd.field_value("default_type"); // unused
-
-        // These two are undocumented
-        vd.field_choice("pedestal", SUPPORT_TYPES);
-        vd.field_choice("support_type", SUPPORT_TYPES);
-
-        let mut unconditional = false;
-        vd.multi_field_validated("icon", |bv, data| match bv {
-            BV::Value(icon) => {
-                unconditional = true;
-                data.verify_icon("NGameIcons|ARTIFACT_ICON_PATH", icon, "");
-            }
-            BV::Block(block) => {
-                let mut vd = Validator::new(block, data);
-                if !block.has_key("trigger") {
-                    unconditional = true;
-                }
-                vd.field_trigger("trigger", Tooltipped::No, &mut sc);
-                vd.field_icon("reference", "NGameIcons|ARTIFACT_ICON_PATH", "");
-            }
+        vd.field_validated_block("on_lost", |block, data| {
+            let mut vd = Validator::new(block, data);
         });
-        if !unconditional {
-            let msg = "needs one icon without a trigger";
-            warn(ErrorKey::Validation).msg(msg).loc(key).push();
-        }
-
-        unconditional = false;
-        vd.multi_field_validated("asset", |bv, data| match bv {
-            BV::Value(asset) => {
-                unconditional = true;
-                data.verify_exists(Item::Asset, asset);
-            }
-            BV::Block(block) => {
-                let mut vd = Validator::new(block, data);
-                if !block.has_key("trigger") {
-                    unconditional = true;
-                }
-                vd.field_trigger("trigger", Tooltipped::No, &mut sc);
-                vd.field_validated_value("reference", |_, mut vd| {
-                    vd.item(Item::Asset);
-                });
-            }
-        });
-        if !unconditional {
-            let msg = "needs at least one asset without a trigger";
-            warn(ErrorKey::Validation).msg(msg).loc(key).push();
-        }
     }
 }
 
@@ -205,19 +74,19 @@ impl ArtifactFeature {
 impl DbKind for ArtifactFeature {
     fn validate(&self, key: &Token, block: &Block, data: &Everything) {
         let mut vd = Validator::new(block, data);
-        // TODO: it's not clear what the scope is for these triggers
-        let mut sc = ScopeContext::new_unrooted(Scopes::Artifact | Scopes::Character, key);
-        sc.define_name("newly_created_artifact", Scopes::Artifact, key);
-        sc.define_name("owner", Scopes::Character, key);
-        sc.define_name("wealth", Scopes::Value, key);
 
-        let loca = format!("feature_{key}");
+        data.verify_exists(Item::Localization, key);
+        let loca = format!("{key}_desc");
         data.verify_exists_implied(Item::Localization, &loca, key);
 
         vd.field_item("group", Item::ArtifactFeatureGroup);
-        vd.field_script_value("weight", &mut sc);
+        vd.field_bool("is_bad");
+        vd.field_trigger("trigger", crate::tooltipped::Tooltipped::No, &mut ScopeContext::new(crate::scopes::Scopes::Artifact, key));
+        vd.field_script_value("weight", &mut ScopeContext::new(crate::scopes::Scopes::Artifact, key));
 
-        vd.field_trigger("trigger", Tooltipped::No, &mut sc);
+        vd.field_validated_block("modifier", |block, data| {
+            let mut vd = Validator::new(block, data);
+        });
     }
 }
 
@@ -235,8 +104,133 @@ impl ArtifactFeatureGroup {
 }
 
 impl DbKind for ArtifactFeatureGroup {
-    fn validate(&self, _key: &Token, block: &Block, data: &Everything) {
-        let mut _vd = Validator::new(block, data);
+    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
+        let mut vd = Validator::new(block, data);
+
+        data.verify_exists(Item::Localization, key);
+        let loca = format!("{key}_desc");
+        data.verify_exists_implied(Item::Localization, &loca, key);
+
+        vd.field_bool("is_bad");
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ArtifactSlot {}
+
+inventory::submit! {
+    ItemLoader::Normal(Item::ArtifactSlot, ArtifactSlot::add)
+}
+
+impl ArtifactSlot {
+    pub fn add(db: &mut Db, key: Token, block: Block) {
+        db.add(Item::ArtifactSlot, key, block, Box::new(Self {}));
+    }
+}
+
+impl DbKind for ArtifactSlot {
+    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
+        let mut vd = Validator::new(block, data);
+
+        data.verify_exists(Item::Localization, key);
+        let loca = format!("{key}_desc");
+        data.verify_exists_implied(Item::Localization, &loca, key);
+
+        vd.field_bool("is_primary");
+        vd.field_choice("type", &["helmet", "armor", "regalia", "primary_armament", "one_handed", "two_handed", "off_hand", "ranged", "mount", "pet", "headgear", "clothing", "accessory", "jewelry", "artifact", "book", "container", "other", "miscellaneous", "brooch", "journal", "wall_big", "wall_small", "throne", "sculpture", "pedestal", "library", "curio", "creature"]);
+        vd.field_choice("category", &["inventory", "court", "equipment", "display", "other"]);
+        vd.field_value("icon");
+        vd.field_bool("holy_site");
+        vd.field_bool("allow_any_type_or_category");
+        
+        let mut sc = ScopeContext::new(crate::scopes::Scopes::Artifact, key);
+        vd.field_validated_block("available", |block, data| {
+            validate_trigger(block, data, &mut sc, crate::tooltipped::Tooltipped::No);
+        });
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ArtifactTemplate {}
+
+inventory::submit! {
+    ItemLoader::Normal(Item::ArtifactTemplate, ArtifactTemplate::add)
+}
+
+impl ArtifactTemplate {
+    pub fn add(db: &mut Db, key: Token, block: Block) {
+        db.add(Item::ArtifactTemplate, key, block, Box::new(Self {}));
+    }
+}
+
+impl DbKind for ArtifactTemplate {
+    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
+        let mut vd = Validator::new(block, data);
+
+        data.verify_exists(Item::Localization, key);
+        let loca = format!("{key}_desc");
+        data.verify_exists_implied(Item::Localization, &loca, key);
+
+        vd.field_item("type", Item::ArtifactType);
+        vd.multi_field_item("features", Item::ArtifactFeature);
+        
+        let mut sc = ScopeContext::new(crate::scopes::Scopes::Artifact, key);
+        vd.field_validated_block("can_equip", |block, data| {
+            validate_trigger(block, data, &mut sc, crate::tooltipped::Tooltipped::No);
+        });
+        vd.field_validated_block("can_benefit", |block, data| {
+            validate_trigger(block, data, &mut sc, crate::tooltipped::Tooltipped::No);
+        });
+        vd.field_validated_block("fallback", |block, data| {
+            let mut vd = Validator::new(block, data);
+            let mut sc = ScopeContext::new(crate::scopes::Scopes::Character, key);
+            crate::modif::validate_modifs(block, data, crate::ck3::modif::ModifKinds::Character, vd);
+        });
+        vd.field_validated_block("is_holy_relic", |block, data| {
+            validate_trigger(block, data, &mut sc, crate::tooltipped::Tooltipped::No);
+        });
+        vd.field_validated_block("can_repair", |block, data| {
+            validate_trigger(block, data, &mut sc, crate::tooltipped::Tooltipped::No);
+        });
+        vd.field_validated_block("can_reforge", |block, data| {
+            validate_trigger(block, data, &mut sc, crate::tooltipped::Tooltipped::No);
+        });
+        vd.field_bool("unique");
+        vd.field_validated_block("ai_score", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_numeric("value");
+        });
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ArtifactVisual {}
+
+inventory::submit! {
+    ItemLoader::Normal(Item::ArtifactVisual, ArtifactVisual::add)
+}
+
+impl ArtifactVisual {
+    pub fn add(db: &mut Db, key: Token, block: Block) {
+        db.add(Item::ArtifactVisual, key, block, Box::new(Self {}));
+    }
+}
+
+impl DbKind for ArtifactVisual {
+    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
+        let mut vd = Validator::new(block, data);
+
+        data.verify_exists(Item::Localization, key);
+        let loca = format!("{key}_desc");
+        data.verify_exists_implied(Item::Localization, &loca, key);
+
+        vd.field_item("texture", Item::TextureFile);
+        vd.field_item("model", Item::File);
+        vd.field_value("icon");
+        vd.field_any_cmp("asset");
+        vd.field_item("default_type", Item::ArtifactSlot);
+        vd.field_value("pedestal");
+        vd.field_value("support_type");
     }
 }
 
@@ -254,39 +248,19 @@ impl ArtifactBlueprint {
 }
 
 impl DbKind for ArtifactBlueprint {
-    fn validate(&self, _key: &Token, block: &Block, data: &Everything) {
+    fn validate(&self, key: &Token, block: &Block, data: &Everything) {
         let mut vd = Validator::new(block, data);
 
-        vd.req_field("in_type");
-        vd.req_field("in_visuals");
-        vd.field_item("in_type", Item::ArtifactType);
-        vd.field_item("in_visuals", Item::ArtifactVisual);
-
-        vd.req_field("out_type");
-        vd.req_field("out_visuals");
-        vd.field_item("out_type", Item::ArtifactType);
-        vd.field_item("out_visuals", Item::ArtifactVisual);
-
-        vd.field_validated_list("disallowed_modifiers", |token, data| {
-            verify_modif_exists(token, data, ModifKinds::Character, Severity::Warning);
-        });
-        vd.field_validated_block("replacement_modifiers", |block, data| {
-            let mut vd = Validator::new(block, data);
-            for field in ARTIFACT_RARITIES {
-                vd.field_validated_list(field, |token, data| {
-                    data.verify_exists(Item::Modifier, token);
-                    // Verify that all the modifs in this modifier are artifact-compatible.
-                    data.database.validate_property_use(
-                        Item::Modifier,
-                        token,
-                        data,
-                        token,
-                        "artifact_modifier",
-                    );
-                });
-            }
-        });
+        data.verify_exists(Item::Localization, key);
+        let loca = format!("{key}_desc");
+        data.verify_exists_implied(Item::Localization, &loca, key);
 
         vd.field_item("template", Item::ArtifactTemplate);
+        vd.field_item("in_type", Item::ArtifactType);
+        vd.field_item("in_visuals", Item::ArtifactVisual);
+        vd.field_item("out_type", Item::ArtifactType);
+        vd.field_item("out_visuals", Item::ArtifactVisual);
+        vd.field_list_items("disallowed_modifiers", Item::Modifier);
+        vd.field_list_items("replacement_modifiers", Item::Modifier);
     }
 }

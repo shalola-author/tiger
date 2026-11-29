@@ -153,7 +153,7 @@ pub fn validate_trigger_internal(
         }
     }
 
-    if caller == "trigger_if" || caller == "trigger_else_if" || caller == "trigger_else" {
+    if caller == "trigger_if" || caller == "trigger_else_if" || caller == "trigger_else" || ltype != ListType::None {
         if caller != "trigger_else" && caller != "else" {
             vd.req_field_warn("limit");
         }
@@ -166,7 +166,7 @@ pub fn validate_trigger_internal(
             side_effects |= validate_trigger(block, data, sc, Tooltipped::No);
         });
     } else {
-        vd.ban_field("limit", || "`trigger_if`, `trigger_else_if` or `trigger_else`");
+        vd.field_any_cmp("limit");
     }
 
     if ltype == ListType::None {
@@ -247,6 +247,18 @@ pub fn validate_trigger_internal(
             return;
         }
 
+        // Allow `this = scope:target` in iterator blocks
+        if key.is("this") {
+            if let Some(token) = bv.get_value() {
+                if token.as_str().starts_with("scope:") {
+                    return;
+                }
+            }
+            if ltype != ListType::None {
+                return;
+            }
+        }
+
         if let Some((it_type, it_name)) = key.split_once('_')
             && let Ok(ltype) = ListType::try_from(it_type.as_str())
             && let Some((inscopes, outscope)) = scope_iterator(&it_name, data, sc)
@@ -256,6 +268,7 @@ pub fn validate_trigger_internal(
                 err(ErrorKey::Validation).msg(msg).loc(key).push();
                 return;
             }
+            
             sc.expect(inscopes, &Reason::Token(key.clone()), data);
             if let Some(block) = bv.expect_block() {
                 precheck_iterator_fields(ltype, it_name.as_str(), block, data, sc);

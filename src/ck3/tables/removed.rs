@@ -95,6 +95,9 @@ pub fn removed_item_hint(itype: Item, key: &str) -> Option<&'static str> {
         (Item::GovernmentType, "merchant") => Some("in 1.21 merchant is a new government type for landless characters"),
         (Item::GovernmentType, "republic") => Some("in 1.21 republic is a new government type (patrician families)"),
         (Item::GovernmentType, "administrative") => Some("in 1.21 administrative government has been reworked"),
+        // 1.21 removed buildings
+        (Item::Building, "royal_forest_03") => Some("in 1.21 royal_forest_03 was removed; use the new building needs system"),
+        (Item::Building, "royal_forest_05") => Some("in 1.21 royal_forest_05 was removed; use the new building needs system"),
         _ => None,
     }
 }

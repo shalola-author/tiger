@@ -228,6 +228,7 @@ impl DbKind for TradeGoodCategory {
         let loca = format!("trade_category_{key}_desc");
         data.verify_exists_implied(Item::Localization, &loca, key);
 
+        // Fields from 00_trade_good_categories.txt (optional)
         vd.field_bool("is_luxury");
         vd.field_bool("is_food");
         vd.field_bool("is_military");
@@ -237,6 +238,11 @@ impl DbKind for TradeGoodCategory {
             let mut vd = Validator::new(block, data);
             vd.field_item("trade_good_type", Item::TradeGoodType);
         });
+
+        // Fields from 01_need_type_trade_good_categories.txt (optional)
+        vd.field_numeric("sell_price_mult");
+        vd.field_numeric("xp_gain_mult");
+        vd.field_numeric("buy_price_mult");
 
         vd.field_validated_block_sc("xp_modifier", &mut sc, |block, data, sc| {
             let mut vd = Validator::new(block, data);

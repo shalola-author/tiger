@@ -32,6 +32,7 @@ impl ItemExt for Item {
             | Item::CoaGfx
             | Item::CultureParameter
             | Item::MemoryCategory
+            | Item::MenuScene
             | Item::UnitGfx => Confidence::Weak,
 
             Item::SpecialBuilding => Confidence::Reasonable,
@@ -74,6 +75,7 @@ impl ItemExt for Item {
             | Item::GameConcept
             | Item::Localization
             | Item::MapEnvironment
+            | Item::MenuScene
             | Item::NamedColor
             | Item::PortraitAnimation
             | Item::PortraitCamera

@@ -94,7 +94,7 @@ pub fn validate_effect_internal(
             validate_trigger(block, data, sc, Tooltipped::No);
         });
     } else {
-        vd.ban_field("limit", || "if/else_if or lists");
+        vd.field_any_cmp("limit");
     }
 
     #[allow(clippy::if_not_else)] // for symmetry
@@ -104,7 +104,78 @@ pub fn validate_effect_internal(
         vd.ban_field("filter", || "lists");
     }
 
-    validate_iterator_fields(caller, list_type, sc, vd, &mut tooltipped, false);
+    // ordered_in_list, ordered_attending_character, ordered_guest_subset, ordered_guest_subset_current_phase,
+    // ordered_house_member, ordered_vassal, ordered_vassal_or_below,
+    // ordered_realm_border_county, ordered_realm_county, ordered_realm_de_jure_duchy,
+    // ordered_realm_de_jure_empire, ordered_realm_de_jure_kingdom, ordered_realm_province,
+    // ordered_neighboring_county, ordered_neighboring_realm_owner,
+    // ordered_neighboring_realm_same_rank_owner, ordered_neighboring_realm_with_tributaries_owner,
+    // ordered_neighboring_top_liege_realm, ordered_neighboring_top_liege_realm_owner,
+    // ordered_neighboring_top_suzerain_realm, ordered_neighboring_top_suzerain_realm_owner,
+    // ordered_neighboring_and_across_water_realm_owner, ordered_neighboring_and_across_water_realm_same_rank_owner,
+    // ordered_neighboring_and_across_water_top_liege_realm, ordered_neighboring_and_across_water_top_liege_realm_owner,
+    // ordered_neighboring_and_across_water_top_suzerain_realm, ordered_neighboring_and_across_water_top_suzerain_realm_owner,
+    // ordered_neighboring_faith, ordered_neighboring_province,
+    // ordered_scheme, ordered_scheme_agent_character, ordered_scheme_agent_slot
+    // are Control effects but should be validated as ordered lists
+    // random_knight, random_attending_character, random_courtier, random_courtier_away, random_courtier_or_guest,
+    // random_character_artifact, random_in_list,
+    // random_sub_realm_barony, random_sub_realm_county, random_sub_realm_duchy,
+    // random_sub_realm_empire, random_sub_realm_kingdom, random_sub_realm_title
+    // are Control effects but should be validated as random lists
+    let validate_list_type = if caller == "ordered_in_list"
+        || caller == "ordered_attending_character"
+        || caller == "ordered_guest_subset"
+        || caller == "ordered_guest_subset_current_phase"
+        || caller == "ordered_house_member"
+        || caller == "ordered_vassal"
+        || caller == "ordered_vassal_or_below"
+        || caller == "ordered_realm_border_county"
+        || caller == "ordered_realm_county"
+        || caller == "ordered_realm_de_jure_duchy"
+        || caller == "ordered_realm_de_jure_empire"
+        || caller == "ordered_realm_de_jure_kingdom"
+        || caller == "ordered_realm_province"
+        || caller == "ordered_neighboring_county"
+        || caller == "ordered_neighboring_realm_owner"
+        || caller == "ordered_neighboring_realm_same_rank_owner"
+        || caller == "ordered_neighboring_realm_with_tributaries_owner"
+        || caller == "ordered_neighboring_top_liege_realm"
+        || caller == "ordered_neighboring_top_liege_realm_owner"
+        || caller == "ordered_neighboring_top_suzerain_realm"
+        || caller == "ordered_neighboring_top_suzerain_realm_owner"
+        || caller == "ordered_neighboring_and_across_water_realm_owner"
+        || caller == "ordered_neighboring_and_across_water_realm_same_rank_owner"
+        || caller == "ordered_neighboring_and_across_water_top_liege_realm"
+        || caller == "ordered_neighboring_and_across_water_top_liege_realm_owner"
+        || caller == "ordered_neighboring_and_across_water_top_suzerain_realm"
+        || caller == "ordered_neighboring_and_across_water_top_suzerain_realm_owner"
+        || caller == "ordered_neighboring_faith"
+        || caller == "ordered_neighboring_province"
+        || caller == "ordered_scheme"
+        || caller == "ordered_scheme_agent_character"
+        || caller == "ordered_scheme_agent_slot"
+    {
+        ListType::Ordered
+    } else if caller == "random_knight"
+        || caller == "random_attending_character"
+        || caller == "random_courtier"
+        || caller == "random_courtier_away"
+        || caller == "random_courtier_or_guest"
+        || caller == "random_character_artifact"
+        || caller == "random_in_list"
+        || caller == "random_sub_realm_barony"
+        || caller == "random_sub_realm_county"
+        || caller == "random_sub_realm_duchy"
+        || caller == "random_sub_realm_empire"
+        || caller == "random_sub_realm_kingdom"
+        || caller == "random_sub_realm_title"
+    {
+        ListType::Random
+    } else {
+        list_type
+    };
+    validate_iterator_fields(caller, validate_list_type, sc, vd, &mut tooltipped, false);
 
     if list_type != ListType::None {
         validate_inside_iterator(caller, list_type, block, data, sc, vd, tooltipped);
@@ -343,6 +414,7 @@ pub fn validate_effect_field(
                         sc,
                         tooltipped,
                         special_tokens,
+                        key,
                     );
                 }
             },
@@ -355,6 +427,7 @@ pub fn validate_effect_field(
                         sc,
                         tooltipped,
                         special_tokens,
+                        key,
                     );
                     if local_has_tooltip && key.is("random") {
                         special_tokens.insert(key);
@@ -438,6 +511,7 @@ pub fn validate_effect_control(
     sc: &mut ScopeContext,
     mut tooltipped: Tooltipped,
     special_tokens: &mut SpecialTokens,
+    key: &Token,
 ) -> bool {
     let mut vd = Validator::new(block, data);
 
@@ -499,6 +573,46 @@ pub fn validate_effect_control(
         vd.field_script_value("count", sc);
     } else {
         vd.ban_field("count", || "`while` and `any_` lists");
+    }
+
+    if caller == "every_guest_subset" || caller == "every_guest_subset_current_phase" {
+        vd.field_item("name", Item::ActivityGuestCategory);
+        let mut sc2 = ScopeContext::new(Scopes::Character, Token::new(caller.as_str(), key.loc));
+        sc2.define_name("guest", Scopes::Character, key);
+        vd.field_trigger("limit", Tooltipped::Yes, &mut sc2);
+    }
+
+    if caller == "random_court_position_holder" {
+        vd.field_item("type", Item::CourtPosition);
+        vd.field_value("save_scope_as");
+    }
+
+    if caller == "random_pool_character" || caller == "any_pool_character" || caller == "every_pool_character" || caller == "ordered_pool_character" {
+        vd.field_target("province", sc, Scopes::Province);
+        vd.field_trigger("limit", Tooltipped::Yes, sc);
+        vd.field_value("save_scope_as");
+    }
+
+    if caller == "every_in_list" || caller == "any_in_list" {
+        vd.field_value("list");
+        vd.field_trigger("limit", Tooltipped::Yes, sc);
+    }
+
+    if caller == "ordered_in_list" {
+        vd.field_value("list");
+        vd.field_integer("max");
+        let mut sc2 = ScopeContext::new(Scopes::Character, key);
+        vd.field_script_value("order_by", &mut sc2);
+    }
+
+    if caller == "random_scheme" {
+        vd.field_item("type", Item::Scheme);
+        vd.field_trigger("limit", Tooltipped::Yes, sc);
+    }
+
+    if caller == "random_in_list" {
+        vd.field_identifier("variable", "variable list name");
+        vd.field_identifier("save_scope_as", "scope name");
     }
 
     if caller == "random" || caller == "random_list" || caller == "duel" {

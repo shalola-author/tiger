@@ -15,6 +15,11 @@ pub fn iterator(
     ITERATOR_MAP.get(name_lc.as_str()).copied()
 }
 
+/// Iterate over all iterators
+pub fn iterators() -> impl Iterator<Item = (Scopes, &'static str, Scopes)> {
+    ITERATOR.iter().copied()
+}
+
 static ITERATOR_MAP: LazyLock<TigerHashMap<&'static str, (Scopes, Scopes)>> = LazyLock::new(|| {
     let mut hash = TigerHashMap::default();
     for (from, s, to) in ITERATOR.iter().copied() {
@@ -51,9 +56,6 @@ const ITERATOR: &[(Scopes, &str, Scopes)] = &[
     (Scopes::Activity, "attending_character", Scopes::Character),
     (Scopes::Character, "available_rite", Scopes::Rite),
     (Scopes::Character, "available_task_contract", Scopes::TaskContract),
-    (Scopes::None, "barony", Scopes::LandedTitle),
-    (Scopes::LandedTitle, "barony_holy_site", Scopes::HolySite),
-    (Scopes::None, "casus_belli_type", Scopes::CasusBelliType),
     (Scopes::Character, "character_active_contract", Scopes::TaskContract),
     (Scopes::Character, "character_artifact", Scopes::Artifact),
     (Scopes::Character, "character_doctrine", Scopes::Doctrine),
@@ -430,10 +432,24 @@ const ITERATOR: &[(Scopes, &str, Scopes)] = &[
     (Scopes::Character, "traveling_family_member", Scopes::Character),
     (Scopes::Character, "tributary", Scopes::Character),
     (Scopes::Character, "trade_route", Scopes::TradeRoute),
+    (Scopes::Character, "trade_market", Scopes::TradeMarket),
+    (Scopes::Character, "held_trade_market", Scopes::TradeMarket),
+    (Scopes::TradeMarket, "trade_monopoly_for_market", Scopes::TradeMonopoly),
+    (Scopes::TradeMarket, "trade_route_in_market", Scopes::TradeRoute),
+    (Scopes::TradeMarket, "trade_good_with_need", Scopes::TradeGoodType),
+    (Scopes::Character, "trade_good_with_need", Scopes::TradeGoodType),
+    (Scopes::TradeMarket, "trade_good_with_surplus", Scopes::TradeGoodType),
+    (Scopes::Character, "trade_good_with_surplus", Scopes::TradeGoodType),
+    (Scopes::TradeMarket, "trade_good_with_unfulfilled_need", Scopes::TradeGoodType),
+    (Scopes::Character, "trade_good_with_unfulfilled_need", Scopes::TradeGoodType),
+    (Scopes::TradeMarket, "trade_good_in_category", Scopes::TradeGoodType),
+    (Scopes::TradeMarket, "character_in_market", Scopes::Character),
+    (Scopes::TradeMarket, "any_trade_market_trade_good_category_production", Scopes::TradeGoodCategory),
     (Scopes::TradeRoute, "trade_market_on_route", Scopes::TradeMarket),
     (Scopes::TradeRoute, "traded_good", Scopes::TradeGoodType),
     (Scopes::TradeRoute, "road_on_route", Scopes::Road),
     (Scopes::Character, "district_province", Scopes::Province),
+    (Scopes::Character, "owned_trade_post_district", Scopes::District),
     (Scopes::Character, "special_district_province", Scopes::Province),
     (Scopes::Character, "truce_holder", Scopes::Character),
     (Scopes::Character, "truce_target", Scopes::Character),

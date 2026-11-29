@@ -166,7 +166,7 @@ pub fn validate_random_list(
                 warn(ErrorKey::Range).strong().msg(msg).loc(key).push();
             }
             has_tooltip |=
-                validate_effect_control(&caller, block, data, sc, tooltipped, special_tokens);
+                validate_effect_control(&caller, block, data, sc, tooltipped, special_tokens, key);
         }
     });
     if has_tooltip && key.is("random_list") {

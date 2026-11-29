@@ -139,6 +139,10 @@ bitflags! {
         const TradeTaskType = 1<<96;
         const RepublicAdministrationType = 1<<97;
         const RepublicConstitution = 1<<98;
+        // CK3 1.21 additional scopes from triggers.log
+        const Building = 1<<99;
+        const District = 1<<100;
+        const TollLevel = 1<<101;
 
 
         // These two "combined" ones represent the odd scopes created for events.
@@ -184,6 +188,9 @@ impl Scopes {
             "republic_law" => return Some(Scopes::RepublicLaw),
             "republic_administration_type" => return Some(Scopes::RepublicAdministrationType),
             "republic_constitution" => return Some(Scopes::RepublicConstitution),
+            "building" => return Some(Scopes::Building),
+            "district" => return Some(Scopes::District),
+            "toll_level" => return Some(Scopes::TollLevel),
             _ => (),
         }
 

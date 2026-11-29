@@ -352,6 +352,16 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::Character, "character_men_at_arms_expense_treasury_relative", CompareValue),
     (Scopes::Character, "character_treasury_budget_capacity", CompareValue),
     (Scopes::Character, "character_treasury_new_budget_capacity", CompareValue),
+    (
+        Scopes::Character,
+        "any_character_struggle",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[])), ("?involvement", Choice(&["involved", "not_involved"])), ("?phase_has_catalyst", Item(Item::StruggleCatalyst))]),
+    ),
+    (
+        Scopes::Character,
+        "every_character_struggle",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[])), ("?involvement", Choice(&["involved", "not_involved"])), ("?phase_has_catalyst", Item(Item::StruggleCatalyst))]),
+    ),
     (Scopes::LandedTitle, "clerical_region_size", CompareValue),
     (Scopes::Confederation, "cohesion", CompareValue),
     (Scopes::Province, "combined_building_level", CompareValue),
@@ -2353,6 +2363,11 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::LandedTitle, "tier", CompareValue), // TODO: advice if this is compared to a bare number
     (
         Scopes::Character,
+        "this",
+        ScopeOkThis(Scopes::all()),
+    ),
+    (
+        Scopes::Character,
         "tier_difference",
         Block(&[("target", Scope(Scopes::Character)), ("+value", CompareValue)]),
     ),
@@ -2454,7 +2469,17 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
         Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
     ),
     (
+        Scopes::Character,
+        "any_trade_good_with_need",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
         Scopes::TradeMarket,
+        "any_trade_good_with_surplus",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::Character,
         "any_trade_good_with_surplus",
         Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
     ),
@@ -2464,7 +2489,17 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
         Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
     ),
     (
+        Scopes::Character,
+        "any_trade_good_with_unfulfilled_need",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
         Scopes::TradeMarket,
+        "any_trade_market_trade_good_category_production",
+        Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
+    ),
+    (
+        Scopes::Character,
         "any_trade_market_trade_good_category_production",
         Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))]),
     ),
@@ -2931,12 +2966,12 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::Character, "can_plan_great_project_in_province", Item(Item::GreatProjectType)),
     (Scopes::Character, "can_remove_holy_site_artifact", Scope(Scopes::Artifact)),
     (Scopes::Character, "can_start_building_construction_for_owner_and_afford", Scope(Scopes::DistrictType.union(Scopes::Province))),
-    (Scopes::Character, "can_start_scheme", Block(&[("type", Item(Item::Scheme)), ("target", Scope(Scopes::Character))])),
+    (Scopes::Character, "can_start_scheme", Block(&[("type", Item(Item::Scheme)), ("target", Scope(Scopes::Character)), ("?target_character", Scope(Scopes::Character)), ("?target_title", Scope(Scopes::LandedTitle)), ("?target_culture", Scope(Scopes::Culture)), ("?target_faith", Scope(Scopes::Faith))])),
     (Scopes::Character, "aptitude", CompareValue),
     (Scopes::LandedTitle, "can_title_create_faction", Boolean),
     (Scopes::Dynasty, "ce1_heroic_track_perks", Boolean),
     (Scopes::Dynasty, "ce1_legitimacy_legacy_track_perks", Boolean),
-    (Scopes::Character, "completely_controls_region", Boolean),
+    (Scopes::Character, "completely_controls_region", ScopeOrItem(Scopes::GeographicalRegion, Item::Region)),
     (Scopes::Culture, "culture_overlaps_geographical_region", Boolean),
     (Scopes::Character, "diplomacy_lifestyle_perk_points", Boolean),
     (Scopes::Character, "diplomacy_lifestyle_perks", Boolean),

@@ -281,6 +281,14 @@ impl DbKind for CharacterInteraction {
             }
         });
 
+        vd.field_validated_block("ai_frequency_by_tier_government_override", |b, data| {
+            let mut vd = Validator::new(b, data);
+            vd.field_value("government");
+            for tier in &["barony", "county", "duchy", "kingdom", "empire", "hegemony"] {
+                vd.field_integer(tier);
+            }
+        });
+
         // This is in character scope with no other named scopes builtin
         vd.field_trigger_rooted("ai_potential", Tooltipped::Yes, Scopes::Character);
         if let Some(token) = block.get_key("ai_potential") {
@@ -366,6 +374,8 @@ impl DbKind for CharacterInteraction {
         vd.field_trigger("can_be_picked_title", Tooltipped::Yes, &mut sc.clone());
         vd.field_trigger("can_be_picked_artifact", Tooltipped::Yes, &mut sc.clone());
         vd.field_trigger("can_be_picked_regiment", Tooltipped::Yes, &mut sc.clone());
+        vd.field_trigger("can_be_picked_trade_good_category_type", Tooltipped::Yes, &mut sc.clone());
+        vd.field_trigger("can_be_picked_trade_good_type", Tooltipped::Yes, &mut sc.clone());
 
         vd.field_trigger("needs_confirmation", Tooltipped::No, &mut sc.clone());
 

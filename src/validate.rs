@@ -335,6 +335,7 @@ pub fn validate_iterator_fields(
     if list_type == ListType::Any {
         vd.field_any_cmp("percent"); // prechecked
         vd.field_any_cmp("count"); // prechecked
+        vd.field("this");
     } else {
         vd.ban_field("percent", || "`any_` lists");
         if caller != "while" {
@@ -348,6 +349,7 @@ pub fn validate_iterator_fields(
         vd.field("min"); // prechecked
         vd.field("max"); // prechecked
         vd.field_bool("check_range_bounds");
+        vd.field("this");
     } else {
         vd.ban_field("order_by", || "`ordered_` lists");
         vd.ban_field("position", || "`ordered_` lists");
@@ -501,6 +503,14 @@ pub fn validate_inside_iterator(
         vd.field_item("type", Item::CourtPosition);
     }
 
+    if name == "ordered_guest_subset" || name == "ordered_guest_subset_current_phase" {
+        vd.field_identifier("name", "guest subset name");
+        vd.field_script_value("order_by", sc);
+        vd.field_integer("max");
+        vd.field_bool("check_range_bounds");
+        vd.field_value("save_temporary_scope_as");
+    }
+
     if name == "relation" {
         if !block.has_key("type") {
             let msg = "required field `type` missing";
@@ -641,6 +651,10 @@ pub fn validate_inside_iterator(
         vd.field_any_cmp("value"); // prechecked
     } else {
         vd.ban_field("candidate", || format!("`{listtype}_succession_appointment_investors`"));
+    }
+
+    if name == "trade_good_in_category" {
+        vd.field("this");
     }
 }
 

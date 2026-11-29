@@ -92,6 +92,18 @@ impl DbKind for Building {
         vd.field_validated("district_level_requirement", validate_non_dynamic_script_value);
         vd.field_validated("spline_asset_id", validate_non_dynamic_script_value);
         vd.field_validated("province_size", validate_non_dynamic_script_value);
+        vd.field("effect_desc");
+        vd.field("can_construct_potential");
+        vd.field("can_construct_showing_failures_only");
+        vd.field("show_disabled");
+        vd.field("cost_gold");
+        vd.field("character_modifier");
+        vd.field("province_modifier");
+        vd.field("market_modifier");
+        vd.field("next_building");
+        vd.field("type_icon");
+        vd.field("flag");
+        vd.field("ai_value");
         vd.field_choice("type", &["regular", "special", "duchy_capital", "great_building"]);
 
         vd.multi_field_validated_block("assets", |block, data| {

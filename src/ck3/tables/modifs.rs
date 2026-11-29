@@ -649,6 +649,252 @@ pub fn lookup_modif(name: &Token, data: &Everything, warn: Option<Severity>) -> 
         }
     }
 
+    // 1.21 parametric modifiers - district type
+    for &sfx in &[
+        "_district_build_gold_cost",
+        "_district_build_piety_cost",
+        "_district_build_prestige_cost",
+        "_district_build_speed",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::DistrictType,
+                ModifKinds::Character | ModifKinds::Province | ModifKinds::County,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - holding type
+    for &sfx in &[
+        "_holding_build_gold_cost",
+        "_holding_build_piety_cost",
+        "_holding_build_prestige_cost",
+        "_holding_build_speed",
+        "_district_build_gold_cost",
+        "_district_build_piety_cost",
+        "_district_build_prestige_cost",
+        "_district_build_speed",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::HoldingType,
+                ModifKinds::Character | ModifKinds::Province | ModifKinds::County,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - government type
+    for &sfx in &[
+        "_levy_contribution_add",
+        "_levy_contribution_mult",
+        "_tax_contribution_add",
+        "_tax_contribution_mult",
+        "_piety_contribution_add",
+        "_piety_contribution_mult",
+        "_prestige_contribution_add",
+        "_prestige_contribution_mult",
+        "_barter_goods_contribution_add",
+        "_barter_goods_contribution_mult",
+        "_herd_contribution_add",
+        "_herd_contribution_mult",
+        "_opinion",
+        "_opinion_same_faith",
+        "_vassal_opinion",
+        "_tributary_opinion",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::GovernmentType,
+                ModifKinds::Character,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - trade good category
+    for &sfx in &[
+        "_buy_price_mult",
+        "_sell_price_mult",
+        "_xp_gain_mult",
+        "_surplus",
+        "_unfulfilled_need",
+        "_exploitative_exports",
+        "_need",
+        "_production_add",
+        "_production_mult",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::TradeGoodCategory,
+                ModifKinds::Character | ModifKinds::Province | ModifKinds::County | ModifKinds::TradeRoute | ModifKinds::TradeMarket,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - trade good type
+    for &sfx in &[
+        "_buy_price_mult",
+        "_sell_price_mult",
+        "_production_add",
+        "_production_mult",
+        "_surplus",
+        "_unfulfilled_need",
+        "_exploitative_exports",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::TradeGoodType,
+                ModifKinds::Character | ModifKinds::Province | ModifKinds::County | ModifKinds::TradeRoute | ModifKinds::TradeMarket,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - culture
+    for &sfx in &[
+        "_opinion",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::Culture,
+                ModifKinds::Character,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - faith
+    for &sfx in &[
+        "_opinion",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::Faith,
+                ModifKinds::Character,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - geographical region
+    for &sfx in &[
+        "_prosperity_growth",
+        "_prosperity_growth_factor",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::GeographicalRegion,
+                ModifKinds::Character | ModifKinds::Province | ModifKinds::County,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - men at arms type
+    for &sfx in &[
+        "_control_value_add",
+        "_control_value_mult",
+        "_damage_add",
+        "_damage_mult",
+        "_maintenance_high_modifier",
+        "_maintenance_low_modifier",
+        "_maintenance_mult",
+        "_max_size_add",
+        "_max_size_mult",
+        "_pursuit_add",
+        "_pursuit_mult",
+        "_recruitment_cost_mult",
+        "_screen_add",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::MenAtArms,
+                ModifKinds::Character | ModifKinds::Province | ModifKinds::County,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - lifestyle
+    for &sfx in &[
+        "_xp_gain_add",
+        "_xp_gain_mult",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::Lifestyle,
+                ModifKinds::Character,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - scheme type
+    for &sfx in &[
+        "_scheme_phase_duration_add",
+        "_enemy_scheme_phase_duration_add",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::Scheme,
+                ModifKinds::Character,
+                data,
+                warn,
+            );
+        }
+    }
+
+    // 1.21 parametric modifiers - trait track
+    for &sfx in &[
+        "_xp_loss_mult",
+    ] {
+        if let Some(s) = name_lc.strip_suffix_unchecked(sfx) {
+            return modif_check(
+                name,
+                &s,
+                Item::Trait,
+                ModifKinds::Character,
+                data,
+                warn,
+            );
+        }
+    }
+
     None
 }
 

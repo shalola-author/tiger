@@ -535,6 +535,7 @@ fn validate_phase(key: &Token, block: &Block, data: &Everything, has_special_opt
     vd.field_script_value("number_of_picks", &mut sc);
     // TODO: "you should have unique order nr for your phases, if you have more than one phase"
     vd.field_integer("order");
+    vd.field_any_cmp("order_by");
     vd.field_choice(
         "location_source",
         &["pickable", "first_picked_phase", "last_picked_phase", "scripted"],
@@ -564,6 +565,8 @@ fn validate_phase(key: &Token, block: &Block, data: &Everything, has_special_opt
     if has_special_option {
         sc.define_name("special_option", Scopes::Flag, key);
     }
+    vd.field_any_cmp("limit");
+    vd.field_any_cmp("custom");
     vd.field_trigger("is_shown", Tooltipped::No, &mut sc);
     vd.field_trigger("can_pick", Tooltipped::Yes, &mut sc);
     vd.field_trigger_builder("is_valid", Tooltipped::No, |key| {
@@ -750,6 +753,7 @@ impl DbKind for ActivityPulseAction {
         vd.field_trigger("is_valid", Tooltipped::No, &mut sc);
         vd.field_script_value("weight", &mut sc);
         vd.field_effect("effect", Tooltipped::No, &mut sc);
+        vd.field_any_cmp("alternative_limit");
     }
 }
 
