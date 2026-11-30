@@ -155,6 +155,10 @@ impl DbKind for Government {
         vd.field_item("domicile_type", Item::DomicileType);
         vd.field_list_items("possible_grant_vassal_governments", Item::GovernmentType);
         vd.field_script_value_rooted("grant_vassal_ai_will_do", Scopes::Character);
+        vd.field_validated_block("house_power", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_script_value("value", &mut ScopeContext::new(Scopes::Character, key));
+        });
 
         vd.field_script_value_builder("opinion_of_liege", |key| {
             let mut sc = ScopeContext::new(Scopes::Character, key);
@@ -236,6 +240,7 @@ impl DbKind for Government {
         vd.field_item("tax_slot_type", Item::TaxSlotType);
         vd.field_list_numeric_exactly("realm_mask_offset", 2);
         vd.field_list_numeric_exactly("realm_mask_scale", 2);
+        vd.field_list("build_queue_reserve_categories");
     }
 }
 

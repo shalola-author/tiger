@@ -182,6 +182,20 @@ impl DbKind for Doctrine {
 
         vd.field_validated_block("special_parameters", validate_special_parameters);
         vd.field_validated_block("traits", validate_traits);
+        vd.field_validated_block("historical_glossary", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_item("desc", Item::Localization);
+            vd.field_validated_block("first_valid", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.field_item("desc", Item::Localization);
+                vd.multi_field_validated_block("triggered_desc", |block, data| {
+                    let mut vd = Validator::new(block, data);
+                    vd.field_trigger("trigger", Tooltipped::No, &mut ScopeContext::new(Scopes::Faith, key));
+                    vd.field_item("desc", Item::Localization);
+                    vd.field_bool("hidden");
+                });
+            });
+        });
     }
 }
 
@@ -299,6 +313,20 @@ impl DbKind for Tenet {
         });
         vd.field_validated_block("special_parameters", validate_special_parameters);
         vd.field_validated_block("traits", validate_traits);
+        vd.field_validated_block("historical_glossary", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_item("desc", Item::Localization);
+            vd.field_validated_block("first_valid", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.field_item("desc", Item::Localization);
+                vd.multi_field_validated_block("triggered_desc", |block, data| {
+                    let mut vd = Validator::new(block, data);
+                    vd.field_trigger("trigger", Tooltipped::No, &mut ScopeContext::new(Scopes::Faith, key));
+                    vd.field_item("desc", Item::Localization);
+                    vd.field_bool("hidden");
+                });
+            });
+        });
     }
 }
 

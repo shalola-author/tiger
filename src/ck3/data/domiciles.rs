@@ -36,11 +36,50 @@ impl DbKind for DomicileType {
 
         vd.field_trigger_rooted("allowed_for_character", Tooltipped::Yes, Scopes::Character);
         vd.field_choice("rename_window", &["none", "primary_title", "house"]);
+        vd.field_item("header", Item::File);
+        vd.field_item("frame", Item::File);
         vd.field_item("illustration", Item::File);
         vd.field_item("icon", Item::File);
         vd.field_item("map_pin_texture", Item::File);
         vd.field_choice("map_pin_anchor", &["up", "right", "left"]);
         vd.field_bool("map_pin_lobby");
+        vd.field_bool("provisions");
+        vd.field_bool("travel");
+        vd.field_bool("herd");
+        vd.field_bool("culture_and_faith");
+        vd.field_bool("move_with_realm_capital");
+        vd.field_bool("can_move_manually");
+        vd.field_bool("move_instantly");
+        vd.field_bool("acumen");
+        vd.field_item("construction_soundeffect", Item::File);
+        vd.multi_field_item("initial_buildings", Item::Building);
+        vd.field_validated("header", |bv, data| {
+            if let Some(token) = bv.get_value() {
+                data.verify_exists(Item::File, token);
+                return;
+            }
+            if let Some(block) = bv.get_block() {
+                let mut vd = Validator::new(block, data);
+                vd.field_trigger("trigger", Tooltipped::No, &mut ScopeContext::new(Scopes::Domicile, key));
+                vd.field_item("reference", Item::File);
+                return;
+            }
+        });
+        vd.field_validated("frame", |bv, data| {
+            if let Some(token) = bv.get_value() {
+                data.verify_exists(Item::File, token);
+                return;
+            }
+            if let Some(block) = bv.get_block() {
+                let mut vd = Validator::new(block, data);
+                vd.field_trigger("trigger", Tooltipped::No, &mut ScopeContext::new(Scopes::Domicile, key));
+                vd.field_item("reference", Item::File);
+                return;
+            }
+        });
+        vd.field_effect("on_move_start", Tooltipped::No, &mut ScopeContext::new(Scopes::Domicile, key));
+        vd.field_effect("on_move_end", Tooltipped::No, &mut ScopeContext::new(Scopes::Domicile, key));
+        vd.multi_field_item("artifact_slots", Item::ArtifactSlot);
         vd.field_bool("provisions");
         vd.field_bool("travel");
         vd.field_bool("herd");
@@ -85,8 +124,21 @@ impl DbKind for DomicileType {
 fn validate_building_slot(_key: &Token, block: &Block, data: &Everything) {
     let mut vd = Validator::new(block, data);
     vd.field_choice("slot_type", &["main", "external"]);
-    vd.field_block("position"); // TODO
-    vd.field_block("size"); // TODO
+    vd.field_integer("depth");
+    vd.field_validated_block("position", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.unknown_value_fields(|key, _value| {
+            let loca = format!("domicile_slot_position_{key}");
+            let _ = data.verify_exists_implied(Item::Localization, &loca, key);
+        });
+    });
+    vd.field_validated_block("size", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.unknown_value_fields(|key, _value| {
+            let loca = format!("domicile_slot_size_{key}");
+            let _ = data.verify_exists_implied(Item::Localization, &loca, key);
+        });
+    });
     vd.multi_field_validated_block("empty_slot_asset", validate_slot_asset);
     vd.multi_field_validated_block("construction_slot_asset", validate_slot_asset);
 }
@@ -105,6 +157,11 @@ fn validate_domicile_asset(block: &Block, data: &Everything) {
     vd.field_item("background", Item::File);
     vd.field_item("foreground", Item::File);
     vd.field_item("ambience", Item::Sound);
+    vd.multi_field_validated_block("layer", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.field_item("texture", Item::File);
+        vd.field_integer("depth");
+    });
 }
 
 fn validate_map_entity(bv: &BV, data: &Everything) {

@@ -435,9 +435,19 @@ impl<'a> Validator<'a> {
         let sev = self.max_severity;
         self.field_check(name, AllowInject::Yes, |_, bv| {
             if let Some(token) = bv.expect_value() {
-                self.data.verify_exists_max_sev(itype, token, sev);
+                let token = Self::strip_item_prefix(itype, &token);
+                self.data.verify_exists_max_sev(itype, &token, sev);
             }
         })
+    }
+
+    fn strip_item_prefix(itype: Item, token: &Token) -> Token {
+        let s = token.as_str();
+        let stripped = match itype {
+            Item::GovernmentType => s.strip_prefix("government_type:").unwrap_or(s),
+            _ => s,
+        };
+        Token::new(stripped, token.loc)
     }
 
     /// Expect field `name`, if present, to be set to the key of an `on_action`.
@@ -1926,6 +1936,12 @@ impl<'a> Validator<'a> {
         self.accepted_value_fields = true;
         self.accepted_tokens = true;
         self.accepted_blocks = true;
+    }
+
+    /// Mark a field as known so it won't be reported as unknown.
+    /// Useful for fields handled by custom validation logic.
+    pub fn mark_field_known(&mut self, name: &'a str) {
+        self.known_fields.push(name);
     }
 
     /// Tells the Validator to warn about any unknown block contents right now, before it goes out of scope.

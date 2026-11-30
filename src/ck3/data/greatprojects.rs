@@ -236,6 +236,8 @@ fn validate_contributor_filter(block: &Block, data: &Everything) {
     vd.field_bool("founder");
     vd.field_bool("duchy");
     vd.field_bool("clerical_region");
+    vd.field_bool("puppeteer");
+    vd.field_bool("councillor");
 }
 
 fn validate_contribution(key: &Token, block: &Block, data: &Everything, gp_key: &Token) {

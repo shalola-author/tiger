@@ -62,6 +62,7 @@ impl DbKind for HoldingType {
         vd.replaced_field("flag", "`parameters` block");
         vd.req_field("primary_building");
         vd.field_item("primary_building", Item::Building);
+        vd.field_item("primary_district", Item::DistrictType);
         vd.field_list_items("buildings", Item::Building);
         vd.field_list_items("districts", Item::DistrictType);
         vd.field_bool("can_be_inherited");

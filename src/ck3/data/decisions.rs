@@ -129,6 +129,14 @@ impl DbKind for Decision {
         vd.field_effect("effect", Tooltipped::Yes, &mut sc);
         vd.field_trigger("ai_potential", Tooltipped::No, &mut sc);
         vd.field_validated_block_sc("ai_will_do", &mut sc, validate_modifiers_with_base);
+        vd.field_trigger("requires_approve", Tooltipped::No, &mut sc);
+        vd.field_validated_block("ai_approval", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_script_value("value", &mut ScopeContext::new(Scopes::Character, key));
+            vd.multi_field_script_value("add", &mut ScopeContext::new(Scopes::Character, key));
+            vd.field_validated_block_sc("if", &mut ScopeContext::new(Scopes::Character, key), validate_modifiers_with_base);
+            vd.field_validated_block_sc("else", &mut ScopeContext::new(Scopes::Character, key), validate_modifiers_with_base);
+        });
         vd.field_trigger("should_create_alert", Tooltipped::No, &mut sc);
         vd.field_validated("widget", |bv, data| {
             match bv {

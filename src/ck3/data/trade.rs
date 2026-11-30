@@ -249,6 +249,8 @@ impl DbKind for RoadType {
         vd.field_item("icon", Item::File);
         vd.field_item("map_icon", Item::File);
         vd.field_item("construction_building", Item::Building);
+        vd.field_list("provinces");
+        vd.field_integer("spline_asset_id");
 
         vd.field_validated_block("modifier", |block, data| {
             let mut vd = Validator::new(block, data);
@@ -283,6 +285,8 @@ impl DbKind for Road {
         vd.field_item("from_province", Item::Province);
         vd.field_item("to_province", Item::Province);
         vd.field_item("owner", Item::Character);
+        vd.field_list("provinces");
+        vd.field_integer("spline_asset_id");
 
         vd.multi_field_validated_block("province_on_route", |block, data| {
             let mut vd = Validator::new(block, data);

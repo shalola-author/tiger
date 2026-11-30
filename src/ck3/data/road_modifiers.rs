@@ -51,5 +51,120 @@ impl DbKind for RoadModifier {
         });
 
         vd.field_list_items("type", Item::Road);
+        vd.multi_field_validated_block("tier_1", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_validated_block("modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Road, vd);
+            });
+            vd.field_validated_block("province_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Province, vd);
+            });
+            vd.field_validated_block("trade_route_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::TradeRoute, vd);
+            });
+            vd.field_validated_block("travel_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+            vd.field_validated_block("character_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+        });
+        vd.multi_field_validated_block("tier_2", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_validated_block("modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Road, vd);
+            });
+            vd.field_validated_block("province_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Province, vd);
+            });
+            vd.field_validated_block("trade_route_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::TradeRoute, vd);
+            });
+            vd.field_validated_block("travel_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+            vd.field_validated_block("character_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+        });
+        vd.multi_field_validated_block("tier_3", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_validated_block("modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Road, vd);
+            });
+            vd.field_validated_block("province_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Province, vd);
+            });
+            vd.field_validated_block("trade_route_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::TradeRoute, vd);
+            });
+            vd.field_validated_block("travel_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+            vd.field_validated_block("character_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+        });
+        vd.multi_field_validated_block("tier_4", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_validated_block("modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Road, vd);
+            });
+            vd.field_validated_block("province_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Province, vd);
+            });
+            vd.field_validated_block("trade_route_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::TradeRoute, vd);
+            });
+            vd.field_validated_block("travel_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+            vd.field_validated_block("character_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+        });
+        vd.multi_field_validated_block("tier_5", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_validated_block("modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Road, vd);
+            });
+            vd.field_validated_block("province_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Province, vd);
+            });
+            vd.field_validated_block("trade_route_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::TradeRoute, vd);
+            });
+            vd.field_validated_block("travel_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+            vd.field_validated_block("character_modifier", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::Character, vd);
+            });
+        });
     }
 }

@@ -1,6 +1,6 @@
 use crate::block::Block;
 use crate::ck3::modif::ModifKinds;
-use crate::ck3::validate::validate_cost;
+use crate::validate::validate_duration;
 use crate::context::ScopeContext;
 use crate::db::{Db, DbKind};
 use crate::everything::Everything;
@@ -36,6 +36,10 @@ impl DbKind for ConfederationAspiration {
         vd.field_bool("is_default");
         vd.field_bool("show_in_main_hud");
         vd.field_item("confederation_type", Item::ConfederationType);
+        vd.field_validated_block("is_shown", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_bool("always");
+        });
 
         vd.multi_field_validated_block("level", |block, data| {
             let mut vd = Validator::new(block, data);
@@ -56,10 +60,21 @@ impl DbKind for ConfederationAspiration {
             vd.field("is_shown");
         });
 
-        vd.field_validated_block("cooldown", |block, data| validate_cost(block, data, &mut ScopeContext::new(Scopes::Character, key)));
+        vd.field_validated_block("cooldown", |block, data| validate_duration(block, data, &mut ScopeContext::new(Scopes::Character, key)));
+
+        vd.field_validated_block("trigger_event", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_item("id", Item::Event);
+            vd.field_bool("delayed");
+        });
 
         vd.field_validated_block("on_changed", |block, data| {
             let mut vd = Validator::new(block, data);
+            vd.field_validated_block("trigger_event", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.field_item("id", Item::Event);
+                vd.field_bool("delayed");
+            });
         });
 
         vd.field_item("illustration", Item::File);

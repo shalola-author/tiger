@@ -42,6 +42,20 @@ impl DbKind for ConfederationType {
         vd.field_bool("house_based_confederation");
         let house_based = block.get_field_bool("house_based_confederation").unwrap_or(false);
 
+        vd.field_integer("diplomatic_icon_frame_index");
+        vd.field_choice("confederation_base", &["character", "title", "house"]);
+        vd.field_script_value_builder("cohesion_base_change_per_title_monthly", |key| {
+            let mut sc = ScopeContext::new(Scopes::Confederation, key);
+            sc
+        });
+
+        vd.field_trigger_rooted("is_valid_member_title", Tooltipped::No, Scopes::LandedTitle);
+        vd.field_trigger_rooted("member_would_join_war", Tooltipped::No, Scopes::Confederation);
+        vd.field_effect_rooted("on_member_title_joined", Tooltipped::No, Scopes::Confederation);
+        vd.field_effect_rooted("on_member_title_left", Tooltipped::No, Scopes::Confederation);
+        vd.field_bool("requires_approve");
+        vd.field_trigger_rooted("ai_approval", Tooltipped::No, Scopes::Confederation);
+
         vd.field_script_value_builder("cohesion_base_change_monthly", |key| {
             let mut sc = ScopeContext::new(Scopes::Confederation, key);
             // TODO: figure out scope type
@@ -78,6 +92,14 @@ impl DbKind for ConfederationType {
                     let mut vvd = ValueValidator::new(value, data);
                     vvd.bool();
                 });
+            });
+            vd.field_validated_block("leading_title_noble_family", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::LandedTitle, vd);
+            });
+            vd.field_validated_block("member_title_noble_family", |block, data| {
+                let vd = Validator::new(block, data);
+                validate_modifs(block, data, ModifKinds::LandedTitle, vd);
             });
             validate_confederation_modifiers(&mut vd, house_based);
         });

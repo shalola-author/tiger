@@ -169,6 +169,7 @@ impl DbKind for Scheme {
             "on_monthly",
             "on_semiyearly",
             "on_invalidated",
+            "on_push_for_advantages",
         ] {
             // The effects run in the scheme scope and see the scheme's own event targets
             let mut effect_sc = ScopeContext::new(Scopes::Scheme, key);

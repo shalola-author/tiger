@@ -2605,10 +2605,12 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::Character, "potential_trade_ally", Block(&[
         ("trade_market", Scope(Scopes::TradeMarket)),
         ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+        ("?target", Scope(Scopes::Character)),
     ])),
     (Scopes::Character, "potential_trade_rival", Block(&[
         ("trade_market", Scope(Scopes::TradeMarket)),
         ("?trade_good_type", ScopeOrItem(Scopes::TradeGoodType, Item::TradeGoodType)),
+        ("?target", Scope(Scopes::Character)),
     ])),
     (Scopes::Character, "trade_competitiveness", CompareValue),
     (Scopes::Character, "trade_income", CompareValue),
@@ -2633,7 +2635,12 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (
         Scopes::TradeRoute,
         "has_trade_route_modifier_duration_remaining",
-        Block(&[("modifier", Item(Item::Modifier)), ("+value", CompareValue)]),
+        Block(&[
+            ("modifier", Item(Item::Modifier)),
+            ("?days", CompareValue),
+            ("?months", CompareValue),
+            ("?years", CompareValue),
+        ]),
     ),
     (Scopes::TradeRoute, "has_trader", Boolean),
     (Scopes::TradeRoute, "is_buying_trade_good_in_market", Block(&[
@@ -2689,7 +2696,7 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::Province, "province_size_level", CompareValue),
     (Scopes::Province, "route_length", Block(&[("target", Scope(Scopes::Province)), ("+value", CompareValue)])),
     (Scopes::Province, "total_monthly_tax_income", CompareValueWarnEq),
-    (Scopes::TradeGoodCategory, "any_trade_good_in_category", Block(&[("?limit", Block(&[])), ("?effects", Block(&[]))])),
+    (Scopes::TradeGoodCategory, "any_trade_good_in_category", Block(&[("?this", Scope(Scopes::TradeGoodType))])),
     (Scopes::TradeGoodCategory, "has_trade_good_category_xp_track", Boolean),
     // Republic triggers
     (Scopes::Character, "can_lobby", Boolean),
@@ -2942,11 +2949,8 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::Character, "appointment_candidate_accumulated_score", Boolean),
     (Scopes::Character, "appointment_candidate_score", Boolean),
     (Scopes::Character, "appointment_level_for_title", CompareValue),
-    (Scopes::Character, "aptitude", CompareValue),
-    (Scopes::LandedTitle, "assembly_vote_days_left", Boolean),
-    (Scopes::Character, "at_mercenary_limit", Boolean),
-    (Scopes::Dynasty, "blood_legacy_track_perks", Boolean),
-    (Scopes::Character, "aptitude", CompareValue),
+    (Scopes::Character, "aptitude", Block(&[("court_position", Item(Item::CourtPosition)), ("value", CompareValue)])),
+    (Scopes::CourtPosition, "aptitude", Block(&[("court_position", Item(Item::CourtPosition)), ("value", CompareValue)])),
     (Scopes::LandedTitle, "assembly_vote_days_left", Boolean),
     (Scopes::Character, "at_mercenary_limit", Boolean),
     (Scopes::Dynasty, "blood_legacy_track_perks", Boolean),
@@ -2966,7 +2970,7 @@ pub(crate) const TRIGGER: &[(Scopes, &str, Trigger)] = &[
     (Scopes::Character, "can_plan_great_project_in_province", Item(Item::GreatProjectType)),
     (Scopes::Character, "can_remove_holy_site_artifact", Scope(Scopes::Artifact)),
     (Scopes::Character, "can_start_building_construction_for_owner_and_afford", Scope(Scopes::DistrictType.union(Scopes::Province))),
-    (Scopes::Character, "can_start_scheme", Block(&[("type", Item(Item::Scheme)), ("target", Scope(Scopes::Character)), ("?target_character", Scope(Scopes::Character)), ("?target_title", Scope(Scopes::LandedTitle)), ("?target_culture", Scope(Scopes::Culture)), ("?target_faith", Scope(Scopes::Faith))])),
+    (Scopes::Character, "can_start_scheme", Block(&[("type", Item(Item::Scheme)), ("target", Scope(Scopes::Character)), ("?target_character", Scope(Scopes::Character)), ("?target_title", Scope(Scopes::LandedTitle)), ("?target_culture", Scope(Scopes::Culture)), ("?target_faith", Scope(Scopes::Faith)), ("?targets_nothing", Boolean)])),
     (Scopes::Character, "aptitude", CompareValue),
     (Scopes::LandedTitle, "can_title_create_faction", Boolean),
     (Scopes::Dynasty, "ce1_heroic_track_perks", Boolean),

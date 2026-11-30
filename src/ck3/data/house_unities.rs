@@ -40,6 +40,7 @@ impl DbKind for HouseUnity {
         vd.req_field("default_value");
         vd.field_integer("default_value");
         vd.field_integer("min_value");
+        vd.field_value("icon");
 
         vd.unknown_block_fields(|token, block| {
             validate_stage(token, block, data);

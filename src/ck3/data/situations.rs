@@ -202,6 +202,13 @@ impl DbKind for Situation {
             }
         });
 
+        vd.field_validated_block("future_phases", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.unknown_block_fields(|phase_key, block| {
+                validate_phase(phase_key, block, data, key);
+            });
+        });
+
         vd.field_effect_rooted("on_start", Tooltipped::No, Scopes::Situation);
         vd.field_effect_rooted("on_end", Tooltipped::No, Scopes::Situation);
         vd.field_effect_rooted("on_monthly", Tooltipped::No, Scopes::Situation);
@@ -278,6 +285,11 @@ fn validate_participant_group(key: &Token, block: &Block, data: &Everything, sit
     vd.field_trigger_builder("is_character_valid", Tooltipped::Yes, sc_builder);
     vd.field_effect_builder("on_join", Tooltipped::Yes, sc_with_group);
     vd.field_effect_builder("on_leave", Tooltipped::Yes, sc_with_group);
+    vd.field_validated_block("opposite_participant_group", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.values();
+    });
+    vd.field_numeric("opposite_participant_group_opinion");
 }
 
 fn validate_phase(key: &Token, block: &Block, data: &Everything, situation: &Token) {
@@ -320,30 +332,34 @@ fn validate_phase(key: &Token, block: &Block, data: &Everything, situation: &Tok
         ],
     );
 
-    vd.field_validated_block("future_phases", |block, data| {
+    vd.field_validated_block("dlc_catalysts", |block, data| {
         let mut vd = Validator::new(block, data);
-
-        vd.validate_item_key_blocks(Item::SituationPhase, |_, block, data| {
+        vd.field_item("dlc_feature", Item::Dlc);
+        vd.field_validated_block("dlc_enabled_catalysts", |block, data| {
             let mut vd = Validator::new(block, data);
-
-            vd.field_choice("takeover_type", &["none", "points", "duration"]);
-            vd.field_script_value_no_breakdown_builder("takeover_points", sc_builder2);
-            vd.field_script_value_no_breakdown_builder("weight", sc_builder2);
-            vd.field_validated_block_sc(
-                "takeover_duration",
-                &mut sc_builder2(key),
-                validate_duration,
-            );
-            vd.field_validated_block("catalysts", |block, data| {
-                let mut vd = Validator::new(block, data);
-
-                vd.unknown_fields(|key, bv| {
-                    data.verify_exists(Item::SituationCatalyst, key);
-                    // Dynamic values are fine since 1.20, vanilla uses a calculation here.
-                    validate_script_value(bv, data, &mut sc_builder2(key));
-                });
+            vd.unknown_fields(|key, bv| {
+                data.verify_exists(Item::SituationCatalyst, key);
+                validate_script_value(bv, data, &mut ScopeContext::new(Scopes::Situation, key));
             });
         });
+        vd.field_validated_block("fallback_catalysts", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.unknown_fields(|key, bv| {
+                data.verify_exists(Item::SituationCatalyst, key);
+                validate_script_value(bv, data, &mut ScopeContext::new(Scopes::Situation, key));
+            });
+        });
+});
+
+    vd.field_validated_block("catalysts", |block, data| {
+        let mut vd = Validator::new(block, data);
+
+        vd.unknown_fields(|key, bv| {
+            data.verify_exists(Item::SituationCatalyst, key);
+            validate_script_value(bv, data, &mut ScopeContext::new(Scopes::Situation, key));
+        });
+
+        vd.no_warn_remaining();
     });
 
     vd.advice_field("modifier_named_sets", "docs say modifier_named_sets but it's modifier_sets");

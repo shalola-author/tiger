@@ -10,6 +10,7 @@ use crate::report::{ErrorKey, err};
 use crate::scopes::Scopes;
 use crate::token::Token;
 use crate::tooltipped::Tooltipped;
+use crate::validate::validate_modifiers_with_base;
 use crate::validator::Validator;
 
 #[derive(Clone, Debug)]
@@ -208,6 +209,8 @@ impl DbKind for Law {
             vd.field_bool("exclude_rulers");
             vd.field_bool("limit_to_courtiers");
             vd.field_bool("resign_outside_realm");
+            vd.field_bool("allow_same_successor");
+            vd.field_bool("use_term_length");
         });
 
         vd.field_script_value_no_breakdown("ai_will_do", &mut sc);
@@ -217,6 +220,41 @@ impl DbKind for Law {
         vd.field_integer("title_allegiance_opinion");
         vd.field_trigger_rooted("potential", Tooltipped::No, Scopes::Character);
         vd.field_trigger_rooted("requires_approve", Tooltipped::No, Scopes::Character);
+        vd.field_trigger_rooted("voting_session", Tooltipped::No, Scopes::Character);
+        vd.field_validated_block("assembly", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.unknown_block_fields(|k, block| {
+                let mut vd = Validator::new(block, data);
+                vd.field_validated_block("sources", |block, data| {
+                    let mut vd = Validator::new(block, data);
+                    vd.field_list_items("", Item::Localization);
+                });
+                vd.field_trigger("limit", Tooltipped::No, &mut ScopeContext::new(Scopes::Character, key));
+            });
+        });
+        vd.field_validated_block("assembly_voting_thresholds", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_validated_block("law_votes", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.field_script_value("value", &mut ScopeContext::new(Scopes::Character, key));
+            });
+            vd.field_validated_block("decree_votes", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.field_script_value("value", &mut ScopeContext::new(Scopes::Character, key));
+            });
+        });
+        vd.field_validated_block("term_length", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_script_value("value", &mut ScopeContext::new(Scopes::Character, key));
+        });
+        vd.field_validated_block("ai_approval", |block, data| {
+            let mut vd = Validator::new(block, data);
+            vd.field_script_value("value", &mut ScopeContext::new(Scopes::Character, key));
+            vd.multi_field_script_value("add", &mut ScopeContext::new(Scopes::Character, key));
+            vd.field_validated_block_sc("if", &mut ScopeContext::new(Scopes::Character, key), validate_modifiers_with_base);
+            vd.field_validated_block_sc("else", &mut ScopeContext::new(Scopes::Character, key), validate_modifiers_with_base);
+        });
+        vd.field_trigger_rooted("manual_law_change", Tooltipped::No, Scopes::Character);
         // TODO: should be Item::WidgetName, but the name used in vanilla (widget_clan_law) is not
         // recognized by the gui parser because it's hidden in a type declaration.
         vd.field_value("widget_name");

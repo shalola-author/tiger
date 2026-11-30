@@ -582,6 +582,47 @@ pub fn validate_effect_control(
         vd.field_trigger("limit", Tooltipped::Yes, &mut sc2);
     }
 
+    if caller == "every_ruler" {
+        vd.field_item("government_type_filter", Item::GovernmentType);
+    }
+
+    if caller == "ordered_guest_subset" || caller == "ordered_guest_subset_current_phase" {
+        vd.field_item("name", Item::ActivityGuestCategory);
+        vd.field_script_value("order_by", sc);
+        vd.field_integer("max");
+        vd.field_bool("check_range_bounds");
+        vd.field_value("save_temporary_scope_as");
+    }
+
+    if caller == "random_guest_subset" || caller == "random_guest_subset_current_phase" {
+        vd.field_item("name", Item::ActivityGuestCategory);
+        vd.field_item("phase", Item::ActivityPhase);
+    }
+
+    if caller == "every_relation" || caller == "any_relation" {
+        vd.field_item("type", Item::Relation);
+    }
+
+    if caller == "random_relation" {
+        vd.field_item("type", Item::Relation);
+    }
+
+    if caller == "every_vassal" || caller == "every_vassal_or_below" {
+        vd.field_item("vassal_stance", Item::VassalStance);
+    }
+
+    if caller == "every_in_global_list" {
+        vd.field_value("variable");
+    }
+
+    if caller == "every_ruler" {
+        vd.field_item("government_type_filter", Item::GovernmentType);
+    }
+
+    if caller == "every_character_struggle" {
+        vd.field_choice("involvement", &["involved", "interloper"]);
+    }
+
     if caller == "random_court_position_holder" {
         vd.field_item("type", Item::CourtPosition);
         vd.field_value("save_scope_as");
@@ -595,6 +636,7 @@ pub fn validate_effect_control(
 
     if caller == "every_in_list" || caller == "any_in_list" {
         vd.field_value("list");
+        vd.field_value("variable");
         vd.field_trigger("limit", Tooltipped::Yes, sc);
     }
 

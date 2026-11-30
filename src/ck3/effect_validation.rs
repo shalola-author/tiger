@@ -714,19 +714,24 @@ pub fn validate_create_confederation(
 pub fn validate_create_dynamic_title(
     key: &Token,
     _block: &Block,
-    _data: &Everything,
+    data: &Everything,
     sc: &mut ScopeContext,
     mut vd: Validator,
     _tooltipped: Tooltipped,
 ) {
     vd.req_field("tier");
     vd.req_field("name");
-    vd.field_choice("tier", &["duchy", "kingdom", "empire", "hegemony"]);
+    vd.field_choice("tier", &["county", "duchy", "kingdom", "empire", "hegemony"]);
     vd.field_validated_sc("name", sc, validate_desc);
     vd.advice_field("adjective", "changed to adj in 1.13");
     vd.field_validated_sc("adj", sc, validate_desc);
     vd.field_validated_sc("pre", sc, validate_desc);
     vd.field_validated_sc("article", sc, validate_desc);
+    vd.field_item("type", Item::TitleType);
+    vd.field_target("holder", sc, Scopes::Character);
+    if let Some(name) = vd.field_identifier("save_scope_as", "scope name") {
+        sc.define_name_token(name.as_str(), Scopes::LandedTitle, name, Temporary::No);
+    }
     sc.define_name("new_title", Scopes::LandedTitle, key);
 }
 
@@ -2225,6 +2230,7 @@ pub fn validate_give_noble_family_title(
     vd.field_choice("tier", &["county", "duchy"]);
     vd.field_validated_sc("article", sc, validate_desc);
     vd.field_item("government", Item::GovernmentType);
+    vd.field_target("liege", sc, Scopes::Character);
     if let Some(name) = vd.field_identifier("save_scope_as", "scope name") {
         sc.define_name_token(name.as_str(), Scopes::LandedTitle, name, Temporary::No);
     }
@@ -2880,9 +2886,9 @@ pub fn validate_add_trade_good_price_modifier(
         let mut vd = Validator::new(block, data);
         vd.req_field("trade_good_type");
         vd.field_target("trade_good_type", sc, Scopes::TradeGoodType);
-        vd.req_field("modifier");
-        vd.field_item("modifier", Item::Modifier);
-        vd.field_validated_block_sc("duration", sc, validate_duration);
+        vd.field_choice("type", &["buy_add", "sell_add"]);
+        vd.field_numeric("value");
+        vd.field_numeric("years");
     }
 }
 
@@ -2915,6 +2921,12 @@ pub fn validate_create_commission_trade_route(
         vd.field_target("destination", sc, Scopes::TradeMarket);
         vd.req_field("trade_good_type");
         vd.field_target("trade_good_type", sc, Scopes::TradeGoodType);
+        vd.field_target("commissioner", sc, Scopes::Character);
+        vd.field_target("primary_good", sc, Scopes::TradeGoodType);
+        vd.field_numeric("years");
+        if let Some(name) = vd.field_identifier("save_scope_as", "scope name") {
+            sc.define_name_token(name.as_str(), Scopes::TradeRoute, name, Temporary::No);
+        }
     }
 }
 
