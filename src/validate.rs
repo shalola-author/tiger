@@ -319,8 +319,8 @@ pub fn validate_iterator_fields(
     // undocumented
     if list_type == ListType::None {
         vd.ban_field("custom", || "lists");
-    } else if vd.field_item("custom", Item::Localization) {
-        *tooltipped = Tooltipped::No;
+    } else {
+        let _ = vd.field_value("custom");
     }
 
     // undocumented
@@ -455,6 +455,10 @@ pub fn validate_inside_iterator(
         vd.field_item("memory_type", Item::MemoryType);
     } else {
         vd.ban_field("memory_type", || format!("`{listtype}_{name}`"));
+    }
+
+    if name == "county_in_region" {
+        vd.field_item("region", Item::Region);
     }
 
     if name == "targeting_faction" {

@@ -150,6 +150,9 @@ impl ProvinceHistory {
 
     fn validate_history(_date: Date, _key: &Token, block: &Block, data: &Everything) {
         let mut vd = Validator::new(block, data);
+        vd.field_numeric("province_size");
+        vd.field_item("special_district_slot", Item::DistrictType);
+        vd.field_block("trade_post");
         Self::validate_common(&mut vd, data);
     }
 

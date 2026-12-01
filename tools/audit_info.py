@@ -52,6 +52,22 @@ def loader_map():
             found.setdefault(variant, []).append(path)
         for variant in set(re.findall(r"db\.add(?:_exact_dup_ok)?\(\s*Item::(\w+)", text)):
             found.setdefault(variant, []).append(path)
+        # Also detect item types referenced by validators via field_item / field_list_items / etc.
+        for variant in set(re.findall(r"Item::(\w+)", text)):
+            found.setdefault(variant, []).append(path)
+    return found
+
+
+def folder_item_map():
+    """Folder path -> list of Item variants, parsed from tiger-tables/src/item.rs path() match arms."""
+    item_rs = REPO / "tiger-tables" / "src" / "item.rs"
+    text = item_rs.read_text(encoding="utf-8", errors="replace")
+    found = {}
+    for m in re.finditer(r'Item::(\w+)\s*=>\s*"([^"]+)"', text):
+        variant = m.group(1)
+        folder = m.group(2).rstrip("/")
+        if folder:
+            found.setdefault(folder, []).append(variant)
     return found
 
 
@@ -124,17 +140,23 @@ def main():
     game = Path(sys.argv[1]) / "game" if (Path(sys.argv[1]) / "game").is_dir() else Path(sys.argv[1])
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     loaders = loader_map()
+    folder_items = folder_item_map()
     known = global_known()
     groups = {}
     unmapped = []
     for info in sorted((game / "common").rglob("*.info")):
         folder = info.parent
+        rel = folder.relative_to(game).as_posix()
         files = []
         for variant in variants_for(folder.name):
             files += loaders.get(variant, [])
+        if not files:
+            # Fall back to item.rs folder -> item variant mapping
+            for variant in folder_items.get(rel, []):
+                files += loaders.get(variant, [])
         files = tuple(sorted(set(files)))
         if not files:
-            unmapped.append(folder.relative_to(game).as_posix())
+            unmapped.append(rel)
             continue
         groups.setdefault(files, []).append(info)
     lines = ["# .info vs validator audit", "", f"Game: `{game}`", ""]

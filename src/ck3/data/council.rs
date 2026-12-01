@@ -47,6 +47,7 @@ impl DbKind for CouncilPosition {
         vd.field_validated_sc("auto_fill", &mut sc, validate_yes_no_trigger);
         vd.field_bool("fill_from_pool");
         vd.field_bool("is_clergy_position");
+        vd.field_bool("is_ceremonial_liege");
         vd.field_validated_sc("inherit", &mut sc, validate_yes_no_trigger);
         vd.field_validated_sc("can_fire", &mut sc, validate_yes_no_trigger);
         vd.field_validated_sc("can_reassign", &mut sc, validate_yes_no_trigger);

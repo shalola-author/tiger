@@ -180,7 +180,11 @@ pub fn validate_trigger_internal(
     validate_iterator_fields(caller, ltype, sc, &mut vd, &mut tooltipped, false);
 
     if ltype != ListType::None {
-        validate_inside_iterator(caller, ltype, block, data, sc, &mut vd, tooltipped);
+        let base = caller.as_str().strip_prefix("every_")
+            .or_else(|| caller.as_str().strip_prefix("ordered_"))
+            .or_else(|| caller.as_str().strip_prefix("random_"))
+            .unwrap_or(caller.as_str());
+        validate_inside_iterator(&Lowercase::new(base), ltype, block, data, sc, &mut vd, tooltipped);
     }
 
     // TODO: the custom_description and custom_tooltip logic is duplicated for effects
@@ -741,13 +745,26 @@ fn match_trigger_bv(
         }
         Trigger::Item(i) => {
             if let Some(token) = bv.expect_value() {
-                data.verify_exists_max_sev(*i, token, max_sev);
+                let s = token.as_str();
+                let stripped = match i {
+                    Item::TradeGoodCategory => s.strip_prefix("trade_good_category:").unwrap_or(s),
+                    _ => s,
+                };
+                data.verify_exists_max_sev(*i, &Token::new(stripped, token.loc), max_sev);
             }
         }
         Trigger::ScopeOrItem(s, i) => {
             if let Some(token) = bv.expect_value()
                 && !data.item_exists(*i, token.as_str())
             {
+                let stripped_str = token.as_str();
+                let stripped = match i {
+                    Item::TradeGoodCategory => stripped_str.strip_prefix("trade_good_category:").unwrap_or(stripped_str),
+                    _ => stripped_str,
+                };
+                if data.item_exists(*i, stripped) {
+                    return side_effects;
+                }
                 validate_target(token, data, sc, *s);
             }
         }

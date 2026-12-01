@@ -219,6 +219,8 @@ impl DbKind for Situation {
         vd.field_bool("is_unique");
         vd.field_bool("keep_full_history");
         vd.field_bool("migration");
+        vd.field_item("religion", Item::Religion);
+        vd.field_bool("allow_negative_progress");
         // TODO: check that the start phase is part of this situation's phases
         vd.field_item("start_phase", Item::SituationPhase);
         vd.field_bool("use_situation_phase_flat_icons");
@@ -313,6 +315,43 @@ fn validate_phase(key: &Token, block: &Block, data: &Everything, situation: &Tok
     // TODO: {key} and {key}_desc also seem to exist.
 
     vd.field_validated_block("parameters", validate_parameters);
+
+    vd.field_validated_block("future_phases", |block, data| {
+        let mut vd = Validator::new(block, data);
+        vd.unknown_block_fields(|phase_key, block| {
+            let mut entry_vd = Validator::new(block, data);
+            entry_vd.field_choice("takeover_type", &["duration", "points"]);
+            let mut sc = ScopeContext::new(Scopes::Situation, phase_key);
+            entry_vd.field_validated_block_sc("takeover_duration", &mut sc, validate_duration);
+            entry_vd.field_integer("takeover_points");
+            entry_vd.field_validated_block("dlc_catalysts", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.field_item("dlc_feature", Item::Dlc);
+                vd.field_validated_block("dlc_enabled_catalysts", |block, data| {
+                    let mut vd = Validator::new(block, data);
+                    vd.unknown_fields(|key, bv| {
+                        data.verify_exists(Item::SituationCatalyst, key);
+                        validate_script_value(bv, data, &mut ScopeContext::new(Scopes::Situation, key));
+                    });
+                });
+                vd.field_validated_block("fallback_catalysts", |block, data| {
+                    let mut vd = Validator::new(block, data);
+                    vd.unknown_fields(|key, bv| {
+                        data.verify_exists(Item::SituationCatalyst, key);
+                        validate_script_value(bv, data, &mut ScopeContext::new(Scopes::Situation, key));
+                    });
+                });
+            });
+            entry_vd.field_validated_block("catalysts", |block, data| {
+                let mut vd = Validator::new(block, data);
+                vd.unknown_fields(|key, bv| {
+                    data.verify_exists(Item::SituationCatalyst, key);
+                    validate_script_value(bv, data, &mut ScopeContext::new(Scopes::Situation, key));
+                });
+                vd.no_warn_remaining();
+            });
+        });
+    });
 
     vd.field_effect_builder("on_start", Tooltipped::No, sc_builder);
     vd.field_effect_builder("on_end", Tooltipped::No, sc_builder);

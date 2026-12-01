@@ -2886,6 +2886,7 @@ pub fn validate_add_trade_good_price_modifier(
         let mut vd = Validator::new(block, data);
         vd.req_field("trade_good_type");
         vd.field_target("trade_good_type", sc, Scopes::TradeGoodType);
+        vd.field_target("character", sc, Scopes::Character);
         vd.field_choice("type", &["buy_add", "sell_add"]);
         vd.field_numeric("value");
         vd.field_numeric("years");

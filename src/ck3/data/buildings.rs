@@ -148,7 +148,14 @@ impl DbKind for Building {
 
         vd.field_item("next_building", Item::Building);
         vd.field_validated_rooted("effect_desc", Scopes::None, validate_desc);
-        vd.field_trigger_builder("triggered_name", Tooltipped::No, sc_builder);
+        vd.field_validated_block("triggered_name", |block, data| {
+            let mut vd = Validator::new(block, data);
+            let mut sc = ScopeContext::new(Scopes::Province, key);
+            sc.define_name("holder", Scopes::Character, key);
+            sc.define_name("county", Scopes::LandedTitle, key);
+            vd.field_trigger("trigger", Tooltipped::No, &mut sc);
+            vd.field_item("reference", Item::Building);
+        });
         vd.field_trigger_builder("ai_approval", Tooltipped::Yes, sc_builder);
 
         let is_duchy_capital = block.get_field_value("type").is_some_and(|t| t.is("duchy_capital"));

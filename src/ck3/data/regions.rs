@@ -49,6 +49,7 @@ impl DbKind for Region {
         }
 
         vd.field_bool("generate_modifiers");
+        vd.field_bool("generate_prosperity_modifiers");
         vd.field_bool("graphical");
         vd.field_validated_block("color", validate_color);
         vd.field_bool("should_remember_counties_order");

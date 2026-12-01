@@ -8,6 +8,7 @@ use crate::modif::validate_modifs;
 use crate::scopes::Scopes;
 use crate::token::Token;
 use crate::tooltipped::Tooltipped;
+use crate::validate::validate_color;
 use crate::validator::Validator;
 
 #[derive(Clone, Debug)]
@@ -234,15 +235,18 @@ impl DbKind for TradeGoodCategory {
         vd.field_bool("is_military");
         vd.field_bool("is_manufactured");
 
-        vd.multi_field_validated_block("trade_good", |block, data| {
-            let mut vd = Validator::new(block, data);
-            vd.field_item("trade_good_type", Item::TradeGoodType);
-        });
+        vd.field_block("trade_goods");
 
         // Fields from 01_need_type_trade_good_categories.txt (optional)
+        vd.field_bool("need");
+        vd.field_validated_block("color", validate_color);
         vd.field_numeric("sell_price_mult");
         vd.field_numeric("xp_gain_mult");
         vd.field_numeric("buy_price_mult");
+
+        vd.field_block("per_level_interval");
+        vd.field_block("milestone_interval");
+        vd.field_block("levels");
 
         vd.field_validated_block_sc("xp_modifier", &mut sc, |block, data, sc| {
             let mut vd = Validator::new(block, data);

@@ -106,6 +106,7 @@ impl DbKind for CharacterInteraction {
         vd.field_validated_block("ai_target_quick_trigger", validate_quick_trigger);
 
         vd.field_numeric("interface_priority");
+        vd.field_value("debug_log");
         vd.field_bool("common_interaction");
         if !block.get_field_bool("hidden").unwrap_or(false) {
             vd.req_field("category");

@@ -79,6 +79,7 @@ pub fn validate_effect_internal(
     special_tokens: &mut SpecialTokens,
 ) -> bool {
     vd.set_case_sensitive(false);
+    vd.field_value("debug_log");
     if caller == "if"
         || caller == "else_if"
         || caller == "else"
@@ -123,62 +124,23 @@ pub fn validate_effect_internal(
     // random_sub_realm_barony, random_sub_realm_county, random_sub_realm_duchy,
     // random_sub_realm_empire, random_sub_realm_kingdom, random_sub_realm_title
     // are Control effects but should be validated as random lists
-    let validate_list_type = if caller == "ordered_in_list"
-        || caller == "ordered_attending_character"
-        || caller == "ordered_guest_subset"
-        || caller == "ordered_guest_subset_current_phase"
-        || caller == "ordered_house_member"
-        || caller == "ordered_vassal"
-        || caller == "ordered_vassal_or_below"
-        || caller == "ordered_realm_border_county"
-        || caller == "ordered_realm_county"
-        || caller == "ordered_realm_de_jure_duchy"
-        || caller == "ordered_realm_de_jure_empire"
-        || caller == "ordered_realm_de_jure_kingdom"
-        || caller == "ordered_realm_province"
-        || caller == "ordered_neighboring_county"
-        || caller == "ordered_neighboring_realm_owner"
-        || caller == "ordered_neighboring_realm_same_rank_owner"
-        || caller == "ordered_neighboring_realm_with_tributaries_owner"
-        || caller == "ordered_neighboring_top_liege_realm"
-        || caller == "ordered_neighboring_top_liege_realm_owner"
-        || caller == "ordered_neighboring_top_suzerain_realm"
-        || caller == "ordered_neighboring_top_suzerain_realm_owner"
-        || caller == "ordered_neighboring_and_across_water_realm_owner"
-        || caller == "ordered_neighboring_and_across_water_realm_same_rank_owner"
-        || caller == "ordered_neighboring_and_across_water_top_liege_realm"
-        || caller == "ordered_neighboring_and_across_water_top_liege_realm_owner"
-        || caller == "ordered_neighboring_and_across_water_top_suzerain_realm"
-        || caller == "ordered_neighboring_and_across_water_top_suzerain_realm_owner"
-        || caller == "ordered_neighboring_faith"
-        || caller == "ordered_neighboring_province"
-        || caller == "ordered_scheme"
-        || caller == "ordered_scheme_agent_character"
-        || caller == "ordered_scheme_agent_slot"
-    {
+    let validate_list_type = if caller.as_str().starts_with("every_") {
+        ListType::Every
+    } else if caller.as_str().starts_with("ordered_") {
         ListType::Ordered
-    } else if caller == "random_knight"
-        || caller == "random_attending_character"
-        || caller == "random_courtier"
-        || caller == "random_courtier_away"
-        || caller == "random_courtier_or_guest"
-        || caller == "random_character_artifact"
-        || caller == "random_in_list"
-        || caller == "random_sub_realm_barony"
-        || caller == "random_sub_realm_county"
-        || caller == "random_sub_realm_duchy"
-        || caller == "random_sub_realm_empire"
-        || caller == "random_sub_realm_kingdom"
-        || caller == "random_sub_realm_title"
-    {
+    } else if caller.as_str().starts_with("random_") {
         ListType::Random
     } else {
         list_type
     };
     validate_iterator_fields(caller, validate_list_type, sc, vd, &mut tooltipped, false);
 
-    if list_type != ListType::None {
-        validate_inside_iterator(caller, list_type, block, data, sc, vd, tooltipped);
+    if validate_list_type != ListType::None {
+        let base = caller.as_str().strip_prefix("every_")
+            .or_else(|| caller.as_str().strip_prefix("ordered_"))
+            .or_else(|| caller.as_str().strip_prefix("random_"))
+            .unwrap_or(caller.as_str());
+        validate_inside_iterator(&Lowercase::new(base), validate_list_type, block, data, sc, vd, tooltipped);
     }
 
     validate_ifelse_sequence(block, "if", "else_if", "else");
@@ -481,7 +443,7 @@ pub fn validate_effect_field(
         return has_tooltip && tooltipped.is_tooltipped();
     }
 
-    if scope_trigger(key, data).is_some() {
+    if key.as_str() != "this" && scope_trigger(key, data).is_some() {
         let msg = format!("`{key}` is a trigger and can't be used as an effect");
         err(ErrorKey::WrongUse).msg(msg).loc(key).push();
         return false;
@@ -653,6 +615,7 @@ pub fn validate_effect_control(
     }
 
     if caller == "random_in_list" {
+        vd.field_value("list");
         vd.field_identifier("variable", "variable list name");
         vd.field_identifier("save_scope_as", "scope name");
     }

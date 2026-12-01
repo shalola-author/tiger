@@ -139,7 +139,7 @@ impl DbKind for ArtifactSlot {
         vd.field_bool("is_primary");
         vd.field_choice("type", &["helmet", "armor", "regalia", "primary_armament", "one_handed", "two_handed", "off_hand", "ranged", "mount", "pet", "headgear", "clothing", "accessory", "jewelry", "artifact", "book", "container", "other", "miscellaneous", "brooch", "journal", "wall_big", "wall_small", "throne", "sculpture", "pedestal", "library", "curio", "creature"]);
         vd.field_choice("category", &["inventory", "court", "equipment", "display", "other"]);
-        vd.field_value("icon");
+        vd.field_any_cmp("icon");
         vd.field_bool("holy_site");
         vd.field_bool("allow_any_type_or_category");
         
@@ -226,7 +226,7 @@ impl DbKind for ArtifactVisual {
 
         vd.field_item("texture", Item::TextureFile);
         vd.field_item("model", Item::File);
-        vd.field_value("icon");
+        vd.field_any_cmp("icon");
         vd.field_any_cmp("asset");
         vd.field_item("default_type", Item::ArtifactSlot);
         vd.field_value("pedestal");

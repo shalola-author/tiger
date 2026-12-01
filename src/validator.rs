@@ -445,6 +445,7 @@ impl<'a> Validator<'a> {
         let s = token.as_str();
         let stripped = match itype {
             Item::GovernmentType => s.strip_prefix("government_type:").unwrap_or(s),
+            Item::TradeGoodCategory => s.strip_prefix("trade_good_category:").unwrap_or(s),
             _ => s,
         };
         Token::new(stripped, token.loc)
@@ -2006,6 +2007,9 @@ impl<'a> Validator<'a> {
     }
 
     fn expect_eq_qeq(&self, key: &Token, cmp: Comparator) {
+        if key.as_str() == "this" {
+            return;
+        }
         #[allow(clippy::collapsible_else_if)]
         if self.allow_questionmark_equals {
             if !matches!(cmp, Comparator::Equals(Single | Question)) {

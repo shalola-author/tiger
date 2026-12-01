@@ -120,7 +120,7 @@ impl Titles {
                 is_county_capital = false;
             }
         }
-        if is_county_capital && !block.get_field_bool("landless").unwrap_or(false) {
+        if is_county_capital && !block.get_field_bool("landless").unwrap_or(false) && block.get_field_integer("province").is_some() {
             err(ErrorKey::Validation).msg("county with no baronies!").loc(key).push();
         }
     }

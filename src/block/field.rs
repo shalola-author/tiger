@@ -37,6 +37,9 @@ impl Field {
 
     pub fn expect_eq(&self) -> bool {
         let Self(key, cmp, _) = self;
+        if key.as_str() == "this" {
+            return true;
+        }
         if matches!(cmp, Comparator::Equals(Single)) {
             true
         } else {
